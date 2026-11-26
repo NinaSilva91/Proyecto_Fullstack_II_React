@@ -1,5 +1,5 @@
 // data/productos.ts: la LISTA Oficial del catálogo ahora vive en el backend (fs2-api) y
-// llega por GET /api/productos vía src/services/productos.ts (el seed la carga).
+// llega por GET /api/productos vía src/clients/productos.ts (el seed la carga).
 // ESTA lista queda como respaldo del "modo sin backend": si el .env no tiene VITE_API_URL
 // (o el servidor no responde al arrancar), la tienda sigue mostrando el catálogo local.
 export interface Producto {

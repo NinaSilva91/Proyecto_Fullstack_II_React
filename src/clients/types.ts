@@ -1,0 +1,189 @@
+// clients/types.ts: TODOS los contratos (Request / Response) que la tienda intercambia con el backend fs2-api.
+// Tenerlos en un solo archivo deja claro qué manda y qué recibe cada endpoint.
+// Convención: XxxRequest = cuerpo que ENVÍO; XxxResponse = lo que viene dentro de "data".
+
+// ---------- envoltorio común del backend ----------
+// el backend siempre responde { success, data, message } (o { success:false, error, message })
+export interface ApiResponse<T> {
+  success: boolean;
+  data: T;
+  message?: string;
+  mensaje?: string;
+  error?: string; // código del error (ej: USER_NOT_CONFIRMED)
+}
+
+// ---------- autenticación (POST /auth/...) ----------
+export interface LoginRequest {
+  email: string;
+  password: string;
+}
+
+export interface LoginResponse {
+  accessToken?: string;
+  idToken?: string;
+  refreshToken?: string;
+  expiresIn?: number;
+  challengeName?: string; // NEW_PASSWORD_REQUIRED cuando la cuenta usa clave temporal
+  session?: string; // lo que hay que devolver para completar el desafío
+}
+
+export interface RegistroRequest extends LoginRequest {
+  nombre: string;
+  roles: string[];
+  run?: string;
+  apellidos?: string;
+  fechaNacimiento?: string;
+  tipoUsuario?: string;
+  region?: string;
+  comuna?: string;
+  direccion?: string;
+}
+
+export interface UsuarioResponse {
+  id: string;
+  email: string;
+  nombre: string;
+  roles: string[];
+  requiereVerificacion?: boolean; // true cuando Cognito pide verificar el email
+}
+
+export interface NuevaContrasenaRequest {
+  email: string;
+  session?: string;
+  nuevaContrasena: string;
+}
+
+export interface ConfirmarRegistroRequest {
+  email: string;
+  codigo: string;
+}
+
+export interface CorreoRequest {
+  email: string;
+}
+
+export interface ConfirmarRecuperacionRequest {
+  email: string;
+  codigo: string;
+  nuevaContrasena: string;
+}
+
+// ---------- mi cuenta (/usuarios/...) ----------
+export interface PerfilResponse {
+  id: string;
+  email: string;
+  nombre: string;
+  roles: string[];
+  run?: string | null;
+  apellidos?: string | null;
+  fechaNacimiento?: string | null;
+  tipoUsuario?: string | null;
+  region?: string | null;
+  comuna?: string | null;
+  direccion?: string | null;
+}
+
+export interface ActualizarDireccionRequest {
+  direccion: string;
+  region?: string;
+  comuna?: string;
+}
+
+export interface CambiarContrasenaRequest {
+  contrasenaActual: string;
+  nuevaContrasena: string;
+}
+
+export interface SolicitarCambioCorreoRequest {
+  nuevoCorreo: string;
+  contrasenaActual: string;
+}
+
+export interface ConfirmarCambioCorreoRequest {
+  nuevoCorreo: string;
+  codigo: string;
+}
+
+// ---------- productos (/productos) ----------
+export interface ProductoResponse {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  stock: number;
+  stockCritico?: number;
+  categoria: string;
+  tipo: string;
+  imagen: string;
+  destacado?: boolean;
+}
+
+// cuerpo del POST/PUT del mantenedor de productos
+export interface ProductoRequest {
+  codigo: string;
+  nombre: string;
+  descripcion: string;
+  precio: number;
+  stock: number;
+  stockCritico?: number | null;
+  categoria: string;
+  tipo: string;
+  imagen: string;
+  destacado: boolean;
+}
+
+// ---------- pedidos (/pedidos) ----------
+export interface ItemPedidoRequest {
+  codigo: string;
+  cantidad: number;
+}
+
+export interface CrearPedidoRequest {
+  items: ItemPedidoRequest[];
+}
+
+export interface PedidoResponse {
+  id: number;
+  fecha: string;
+  estado: string;
+  total: number;
+}
+
+export interface LineaPedidoResponse {
+  codigoProducto: string;
+  nombre: string;
+  precioUnitario: number;
+  cantidad: number;
+}
+
+export interface PedidoDetalleResponse extends PedidoResponse {
+  lineas: LineaPedidoResponse[];
+}
+
+// ---------- contacto (/contacto) ----------
+export interface ContactoRequest {
+  nombre: string;
+  email: string;
+  comentario: string;
+}
+
+export type EstadoMensaje = "NUEVO" | "LEIDO";
+
+export interface MensajeContactoResponse {
+  id: number;
+  nombre: string;
+  email: string;
+  comentario: string;
+  estado: EstadoMensaje | string;
+  fecha: string; // ISO (ej: 2026-11-03T14:22:05Z)
+  respuesta?: string | null;
+  fechaRespuesta?: string | null;
+}
+
+export interface EstadoMensajeRequest {
+  estado: EstadoMensaje;
+}
+
+export interface RespuestaMensajeRequest {
+  respuesta: string;
+}

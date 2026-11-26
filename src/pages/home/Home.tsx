@@ -2,18 +2,12 @@
 // Acá muestro: la bienvenida, la foto de portada, el video de la última presentación
 // y los productos destacados.
 import { Link } from "wouter";
-import CatalogoEstado from "../../components/catalogo-estado/CatalogoEstado";
-import PageTitle from "../../components/page-title/PageTitle";
-import Photo from "../../components/photo/Photo";
-import ProductoCard from "../../components/producto-card/ProductoCard";
-import type { Producto } from "../../data/productos";
-
-interface HomeProps {
-  onAgregar: (producto: Producto) => void;
-  productos: Producto[]; // catálogo que llega por props desde App.tsx (backend o lista local)
-  cargando: boolean;
-  error: string;
-}
+import CatalogoEstado from "../../components/molecules/CatalogoEstado";
+import PageTitle from "../../components/atoms/PageTitle";
+import Photo from "../../components/atoms/Photo";
+import ProductoCard from "../../components/molecules/ProductoCard";
+import { useCatalogo } from "../../hooks/useCatalogo";
+import { useCarrito } from "../../hooks/useCarrito";
 
 // acá puse los 3 accesos a las páginas de la comunidad; si agrego otra, solo sumo una línea
 const accesos = [
@@ -22,7 +16,10 @@ const accesos = [
   { href: "/eventos", titulo: "Eventos", texto: "Nuestras participaciones internacionales." },
 ];
 
-const Home = ({ onAgregar, productos, cargando, error }: HomeProps) => {
+const Home = () => {
+  // el catálogo y el carrito llegan por Context (ya no por props desde App.tsx)
+  const { productos, cargando, error } = useCatalogo();
+  const { agregar: onAgregar } = useCarrito();
   // acá saco los productos que el backend marca como destacados
   const destacados = productos.filter((p) => p.destacado);
   return (

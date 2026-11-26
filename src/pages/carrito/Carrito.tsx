@@ -5,28 +5,23 @@
 // el stock, se descuentan unidades y queda guardado el pedido con su número.
 import { useState } from "react";
 import { Link } from "wouter";
-import CatalogoEstado from "../../components/catalogo-estado/CatalogoEstado";
-import PageTitle from "../../components/page-title/PageTitle";
-import CantidadInput from "../../components/cantidad-input/CantidadInput";
-import Photo from "../../components/photo/Photo";
-import type { Producto } from "../../data/productos";
+import CatalogoEstado from "../../components/molecules/CatalogoEstado";
+import PageTitle from "../../components/atoms/PageTitle";
+import CantidadInput from "../../components/molecules/CantidadInput";
+import Photo from "../../components/atoms/Photo";
+import { useCatalogo } from "../../hooks/useCatalogo";
+import { useCarrito } from "../../hooks/useCarrito";
+import { useSesionContext } from "../../hooks/useSesionContext";
 import { entorno } from "../../config/entorno";
-import { crearPedido, type Pedido } from "../../services/pedidos";
-import { calcularTotal, type ItemCarrito } from "../../utils/carrito";
+import { crearPedido, type Pedido } from "../../clients/pedidos";
+import { calcularTotal } from "../../utils/carrito";
 import { formatearPrecio } from "../../utils/formato";
-import type { Sesion } from "../../utils/storage";
 
-interface CarritoProps {
-  carrito: ItemCarrito[];
-  sesion: Sesion | null;
-  productos: Producto[]; // catálogo que llega del backend (o la lista local)
-  cargando: boolean;
-  onCambiarCantidad: (codigo: string, cantidad: number) => void;
-  onQuitar: (codigo: string) => void;
-  onVaciar: () => void;
-}
-
-const Carrito = ({ carrito, sesion, productos, cargando, onCambiarCantidad, onQuitar, onVaciar }: CarritoProps) => {
+const Carrito = () => {
+  // todo llega por Context: carrito, sesión y catálogo
+  const { items: carrito, cambiarCantidad: onCambiarCantidad, quitar: onQuitar, vaciar: onVaciar } = useCarrito();
+  const { sesion } = useSesionContext();
+  const { productos, cargando } = useCatalogo();
   // ESTADOS del checkout: si ya "compré" (para mostrar el gracias), si estoy enviando y el error si falla
   const [pedidoCreado, setPedidoCreado] = useState<Pedido | null>(null);
   const [enviando, setEnviando] = useState(false);

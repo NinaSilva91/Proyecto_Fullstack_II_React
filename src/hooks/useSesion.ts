@@ -6,7 +6,7 @@
 import { useContext, useEffect, useMemo, useState } from "react";
 import { AuthContext } from "react-oidc-context";
 import { entorno } from "../config/entorno";
-import { borrarToken, guardarToken } from "../services/api";
+import { borrarToken, guardarToken } from "../clients/api";
 import { sesionDesdePerfil, urlCerrarSesionCognito, type ModoAuth } from "../utils/cognito";
 import { borrarSesion, leerSesion, type Sesion } from "../utils/storage";
 

@@ -7,11 +7,11 @@
 //  - MODO LOCAL (sin .env): deja la cuenta en LocalStorage como la demo de antes.
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
 import { entorno } from "../../config/entorno";
-import api, { type RegisterCredentials } from "../../services/api";
+import api, { type RegisterCredentials } from "../../clients/api";
 import { comunasPorRegion, regiones } from "../../data/regiones";
 import { formatearRun, validarRun } from "../../utils/run";
 import { anotarCuentaCreada, registrarUsuario } from "../../utils/storage";

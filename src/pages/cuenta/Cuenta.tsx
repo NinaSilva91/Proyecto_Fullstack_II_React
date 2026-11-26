@@ -17,13 +17,13 @@
 //       ("¿Seguro?") y se guarda en la base del backend.
 // Sin backend configurado, queda el aviso de demo (no hay cómo cambiar datos reales).
 import { useEffect, useState, type FormEvent } from "react";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
-import api, { type PedidoDetalle, type Perfil } from "../../services/api";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
+import api, { type PedidoDetalle, type Perfil } from "../../clients/api";
 import { entorno } from "../../config/entorno";
 import { comunasPorRegion, regiones } from "../../data/regiones";
-import type { Sesion } from "../../utils/storage";
+import { useSesionContext } from "../../hooks/useSesionContext";
 import { formatearFechaNacimiento, formatearPrecio } from "../../utils/formato";
 import { hayErrores, validarCorreo, validarPassword } from "../../utils/validators";
 
@@ -37,11 +37,9 @@ const formatearFecha = (iso: string): string =>
     minute: "2-digit",
   });
 
-interface Props {
-  sesion: Sesion | null; // viene de App.tsx; si es null, la ruta ya muestra el login
-}
-
-const Cuenta = ({ sesion }: Props) => {
+const Cuenta = () => {
+  // la ruta /cuenta está protegida (RutaProtegida), así que acá siempre hay sesión
+  const { sesion } = useSesionContext();
   const demoLocal = !entorno.apiUrl;
 
   // ----- datos de la cuenta -----

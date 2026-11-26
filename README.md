@@ -264,3 +264,27 @@ Más detalle en `ESQUEMA.md`.
 | `login`/`register`/`logout` de `api.ts` | Preparados, **no usados ni comprobados** |
 
 Ver `DESPLIEGUE.md` y `.env.example`.
+
+---
+
+## Prueba 3 — mejoras de arquitectura (web)
+
+- **Contexts:** `SesionContext`, `CatalogoContext` y `CarritoContext` (en `src/contexts`) reemplazan el paso de props desde `App.tsx`. Se leen con los hooks `useSesionContext`, `useCatalogo` y `useCarrito`.
+- **Atomic Design:** `src/components/atoms`, `molecules`, `organisms`, `templates`.
+- **Clients tipados:** `src/clients/http.ts` (único lugar con `fetch`) y `src/clients/types.ts` con cada Request/Response del backend.
+- **Páginas seguras:** `RutaProtegida` (login activo, vuelve a la página pedida después del login) y `RequiereAdmin` (rol Admin).
+- **Pruebas:** Vitest + React Testing Library. `npm run coverage` genera el reporte (`coverage/index.html`) y falla si la cobertura baja de 30% (hoy ~57% de líneas).
+- **Documentación:** `docs/ARQUITECTURA.md` (C4), `docs/ALCANCE.md` (RF, RNF, casos de uso, flujos) y `docs/MOCKUPS.md` (todas las vistas + trazabilidad).
+
+```text
+src/
+├── clients/      http.ts, types.ts, api.ts (auth), productos, pedidos, contacto, admin
+├── components/   atoms/ molecules/ organisms/ templates/
+├── config/       entorno.ts (variables VITE_*)
+├── contexts/     SesionContext, CatalogoContext, CarritoContext, contextos.ts
+├── data/         catálogo local, maids, eventos, regiones
+├── hooks/        useSesion, useProductos, useSesionContext, useCatalogo, useCarrito
+├── pages/        una carpeta por ruta de Wouter
+├── test/         setup y helper renderConProviders
+└── utils/        funciones puras (carrito, validators, run, storage...)
+```

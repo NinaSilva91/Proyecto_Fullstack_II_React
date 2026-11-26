@@ -6,18 +6,15 @@
 // este login muestra el paso extra. Sin backend, queda la demo local de antes.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
-import api, { type LoginCredentials } from "../../services/api";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
+import { useSesionContext } from "../../hooks/useSesionContext";
+import api, { type LoginCredentials } from "../../clients/api";
 import { entorno } from "../../config/entorno";
 import { iniciarSesion } from "../../utils/auth";
-import { guardarSesion, leerYBorrarCuentaCreada, type Sesion } from "../../utils/storage";
+import { guardarSesion, leerYBorrarCuentaCreada, leerYBorrarDestinoTrasLogin, type Sesion } from "../../utils/storage";
 import { hayErrores, validarCorreo, validarPassword } from "../../utils/validators";
-
-interface LoginProps {
-  onLogin: (sesion: Sesion) => void; // función que viene de App.tsx (useSesion.iniciarLocal)
-}
 
 // arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend
 const sesionDesdeApi = (correo: string): Sesion => {
@@ -30,7 +27,9 @@ const sesionDesdeApi = (correo: string): Sesion => {
   };
 };
 
-const Login = ({ onLogin }: LoginProps) => {
+const Login = () => {
+  // al entrar le aviso al SesionContext quién inició sesión
+  const { iniciarLocal: onLogin } = useSesionContext();
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [claveNueva, setClaveNueva] = useState("");
@@ -71,7 +70,9 @@ const Login = ({ onLogin }: LoginProps) => {
       tipo: "exito",
       texto: sesion.rol === "Admin" ? "¡Bienvenida/o administrador/a!" : "¡Bienvenida/o a Secret Sweet Maid!",
     });
-    temporizador.current = setTimeout(() => irA("/"), 900); // espero un poquito para que se alcance a leer el mensaje
+    // si venía de una página segura (ej: /cuenta) vuelvo ahí; si no, al inicio
+    const destino = leerYBorrarDestinoTrasLogin() ?? "/";
+    temporizador.current = setTimeout(() => irA(destino), 900); // espero un poquito para que se alcance a leer el mensaje
   };
 
   const handleSubmit = async (evento: FormEvent<HTMLFormElement>) => {

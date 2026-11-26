@@ -7,7 +7,7 @@ import { useCallback, useEffect, useState } from "react";
 import { productos as productosLocales } from "../data/productos";
 import type { Producto } from "../data/productos";
 import { entorno } from "../config/entorno";
-import { listarProductos } from "../services/productos";
+import { listarProductos } from "../clients/productos";
 
 export type ModoCatalogo = "api" | "local";
 

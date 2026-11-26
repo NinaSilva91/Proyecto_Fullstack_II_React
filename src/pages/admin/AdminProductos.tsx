@@ -5,11 +5,11 @@
 // Requiere sesión de Admin (App.tsx lo envuelve con RequiereAdmin).
 import { useCallback, useEffect, useState } from "react";
 import { Link } from "wouter";
-import PageTitle from "../../components/page-title/PageTitle";
-import Field from "../../components/field/Field";
-import { listarProductos } from "../../services/productos";
-import { crearProducto, actualizarProducto, eliminarProducto, type ProductoAdmin } from "../../services/admin";
-import { ApiError } from "../../services/api";
+import PageTitle from "../../components/atoms/PageTitle";
+import Field from "../../components/molecules/Field";
+import { listarProductos } from "../../clients/productos";
+import { crearProducto, actualizarProducto, eliminarProducto, type ProductoAdmin } from "../../clients/admin";
+import { ApiError } from "../../clients/api";
 import { formatearPrecio } from "../../utils/formato";
 import { categorias, type Producto } from "../../data/productos";
 

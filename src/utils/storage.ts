@@ -104,3 +104,23 @@ export const registrarUsuario = (usuario: Usuario): string => {
     ? ""
     : "No se pudo guardar tu cuenta en este navegador.";
 };
+
+// ---------- Destino después del login (páginas seguras) ----------
+// RutaProtegida anota a qué página quería entrar la persona sin sesión;
+// el login la lee UNA vez (y la borra) para devolverla ahí después de entrar.
+const CLAVE_DESTINO = "ssm_destino_login";
+
+export const guardarDestinoTrasLogin = (ruta: string): void => {
+  guardar(CLAVE_DESTINO, ruta);
+};
+
+export const leerYBorrarDestinoTrasLogin = (): string | null => {
+  const ruta = leer<string | null>(CLAVE_DESTINO, null);
+  try {
+    localStorage.removeItem(CLAVE_DESTINO);
+  } catch {
+    /* si no se puede borrar, igual ya lo leímos */
+  }
+  // solo acepto rutas internas ("/algo"), nunca direcciones externas
+  return ruta && ruta.startsWith("/") && !ruta.startsWith("//") ? ruta : null;
+};

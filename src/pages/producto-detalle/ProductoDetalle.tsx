@@ -3,22 +3,19 @@
 // useParams() me da la parte ":codigo" de la dirección, y con eso busco el producto.
 import { useEffect, useState } from "react";
 import { Link, useParams } from "wouter";
-import CatalogoEstado from "../../components/catalogo-estado/CatalogoEstado";
-import CantidadInput from "../../components/cantidad-input/CantidadInput";
-import PageTitle from "../../components/page-title/PageTitle";
-import Photo from "../../components/photo/Photo";
-import ProductoCard from "../../components/producto-card/ProductoCard";
-import { categorias, type Producto } from "../../data/productos";
+import CatalogoEstado from "../../components/molecules/CatalogoEstado";
+import CantidadInput from "../../components/molecules/CantidadInput";
+import PageTitle from "../../components/atoms/PageTitle";
+import Photo from "../../components/atoms/Photo";
+import ProductoCard from "../../components/molecules/ProductoCard";
+import { categorias } from "../../data/productos";
+import { useCatalogo } from "../../hooks/useCatalogo";
+import { useCarrito } from "../../hooks/useCarrito";
 import { formatearPrecio } from "../../utils/formato";
 
-interface ProductoDetalleProps {
-  onAgregar: (producto: Producto, cantidad?: number) => void;
-  productos: Producto[]; // catálogo que llega del backend (o la lista local)
-  cargando: boolean;
-  error: string;
-}
-
-const ProductoDetalle = ({ onAgregar, productos, cargando, error }: ProductoDetalleProps) => {
+const ProductoDetalle = () => {
+  const { productos, cargando, error } = useCatalogo();
+  const { agregar: onAgregar } = useCarrito();
   const { codigo } = useParams<{ codigo: string }>();
 
   const [cantidad, setCantidad] = useState(1);

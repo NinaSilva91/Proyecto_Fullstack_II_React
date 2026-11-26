@@ -2,19 +2,16 @@
 // Acá muestro todo el catálogo y lo puedo filtrar por maid con la lista desplegable.
 import { useState } from "react";
 import { useSearch } from "wouter";
-import CatalogoEstado from "../../components/catalogo-estado/CatalogoEstado";
-import PageTitle from "../../components/page-title/PageTitle";
-import ProductoCard from "../../components/producto-card/ProductoCard";
-import { categorias, type Producto } from "../../data/productos";
+import CatalogoEstado from "../../components/molecules/CatalogoEstado";
+import PageTitle from "../../components/atoms/PageTitle";
+import ProductoCard from "../../components/molecules/ProductoCard";
+import { categorias } from "../../data/productos";
+import { useCatalogo } from "../../hooks/useCatalogo";
+import { useCarrito } from "../../hooks/useCarrito";
 
-interface ProductosProps {
-  onAgregar: (producto: Producto) => void;
-  productos: Producto[]; // catálogo que llega del backend (o la lista local)
-  cargando: boolean;
-  error: string;
-}
-
-const Productos = ({ onAgregar, productos, cargando, error }: ProductosProps) => {
+const Productos = () => {
+  const { productos, cargando, error } = useCatalogo();
+  const { agregar: onAgregar } = useCarrito();
   // acá guardo qué categoría eligió la persona (empieza en "todas")
   // si llego desde la página de Maids, la dirección trae ?maid=shikku y arranco con ese filtro ya puesto
   const maidPedida = new URLSearchParams(useSearch()).get("maid") ?? "";

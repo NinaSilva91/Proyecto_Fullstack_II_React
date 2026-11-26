@@ -4,11 +4,11 @@
 // en su base y se notifica al equipo por ntfy. Sin backend configurado, el aviso
 // de éxito sigue siendo "de mentirita" como antes (no hace la llamada).
 import { useState, type FormEvent } from "react";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
-import Redes, { BUZON_URL } from "../../components/redes/Redes";
-import { enviarMensajeContacto, hayServidorContacto } from "../../services/contacto";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
+import Redes, { BUZON_URL } from "../../components/molecules/Redes";
+import { enviarMensajeContacto, hayServidorContacto } from "../../clients/contacto";
 import { hayErrores, validarComentario, validarCorreo, validarNombre } from "../../utils/validators";
 
 const vacio = { nombre: "", correo: "", comentario: "" };

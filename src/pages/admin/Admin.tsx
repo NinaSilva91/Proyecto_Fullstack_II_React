@@ -3,7 +3,7 @@
 // mantenedores de verdad (Productos y Mensajes de contacto), para que del menú
 // baste un solo link.
 import { Link } from "wouter";
-import PageTitle from "../../components/page-title/PageTitle";
+import PageTitle from "../../components/atoms/PageTitle";
 
 const Admin = () => (
   <>

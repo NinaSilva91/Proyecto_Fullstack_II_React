@@ -1,8 +1,8 @@
 // PÁGINA: NUESTRA HISTORIA (ruta "/historia")
 // Acá cuento cómo nació Secret Sweet Maid. El texto viene de data/historia.ts,
 // y al final puse el acceso al formulario "Ser una Sweet Maid".
-import PageTitle from "../../components/page-title/PageTitle";
-import { BUZON_URL } from "../../components/redes/Redes";
+import PageTitle from "../../components/atoms/PageTitle";
+import { BUZON_URL } from "../../components/molecules/Redes";
 import { hitos, hoy, origenNombre } from "../../data/historia";
 
 const Historia = () => (
