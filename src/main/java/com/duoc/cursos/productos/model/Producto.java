@@ -54,4 +54,13 @@ public class Producto {
     // si es true aparece en "Productos destacados" del inicio
     @Column(nullable = false)
     private Boolean destacado = false;
+
+    // dueño del producto: 'sub' de Cognito del vendedor que lo publicó.
+    // null = producto de la tienda (lo administra solo el rol Admin)
+    @Column(name = "vendedor_id", length = 64)
+    private String vendedorId;
+
+    // nombre del vendedor guardado al publicar (para mostrarlo en la tienda)
+    @Column(name = "vendedor_nombre", length = 100)
+    private String vendedorNombre;
 }

@@ -14,6 +14,8 @@ public record ProductoResponse(
         String categoria,
         String tipo,
         String imagen,
-        Boolean destacado
+        Boolean destacado,
+        String vendedorId,
+        String vendedorNombre
 ) {
 }

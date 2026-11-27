@@ -26,6 +26,8 @@ dependencies {
 	runtimeOnly 'org.postgresql:postgresql'
 	// AWS SDK v2 - Cognito Identity Provider
 	implementation 'software.amazon.awssdk:cognitoidentityprovider:2.29.30'
+	// AWS SDK v2 - S3 (fotos de productos que suben los vendedores)
+	implementation 'software.amazon.awssdk:s3:2.29.30'
 	// Lombok para reducir boilerplate
 	compileOnly 'org.projectlombok:lombok'
 	annotationProcessor 'org.projectlombok:lombok'

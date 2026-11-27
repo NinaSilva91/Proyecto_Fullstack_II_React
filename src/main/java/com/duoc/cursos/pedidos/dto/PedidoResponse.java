@@ -8,7 +8,10 @@ public record PedidoResponse(
         Instant fecha,
         String estado,
         Integer total,
-        List<Linea> lineas
+        List<Linea> lineas,
+        String metodoPago,
+        String referenciaPago,
+        Instant fechaPago
 ) {
     public record Linea(String codigoProducto, String nombre, Integer precioUnitario, Integer cantidad) {
     }

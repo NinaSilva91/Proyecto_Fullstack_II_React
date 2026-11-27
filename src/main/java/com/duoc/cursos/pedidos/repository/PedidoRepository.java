@@ -15,4 +15,8 @@ public interface PedidoRepository extends JpaRepository<Pedido, Long> {
 
     @EntityGraph(attributePaths = "lineas")
     List<Pedido> findAllByOrderByFechaDesc();
+
+    // pedidos que tienen al menos una línea de este vendedor ("Mis ventas")
+    @EntityGraph(attributePaths = "lineas")
+    List<Pedido> findDistinctByLineasVendedorIdOrderByFechaDesc(String vendedorId);
 }

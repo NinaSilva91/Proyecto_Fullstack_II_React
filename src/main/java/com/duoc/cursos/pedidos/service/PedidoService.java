@@ -2,8 +2,10 @@ package com.duoc.cursos.pedidos.service;
 
 import com.duoc.cursos.common.exception.BusinessException;
 import com.duoc.cursos.common.exception.ResourceNotFoundException;
+import com.duoc.cursos.pedidos.dto.PagoRequest;
 import com.duoc.cursos.pedidos.dto.PedidoRequest;
 import com.duoc.cursos.pedidos.dto.PedidoResponse;
+import com.duoc.cursos.pedidos.dto.VentaResponse;
 import com.duoc.cursos.pedidos.model.ItemPedido;
 import com.duoc.cursos.pedidos.model.Pedido;
 import com.duoc.cursos.pedidos.repository.PedidoRepository;
@@ -13,6 +15,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
+import java.time.YearMonth;
 import java.util.LinkedHashMap;
 import java.util.List;
 
@@ -62,6 +66,7 @@ public class PedidoService {
             linea.setNombre(producto.getNombre());
             linea.setPrecioUnitario(producto.getPrecio());
             linea.setCantidad(cantidad);
+            linea.setVendedorId(producto.getVendedorId());
             pedido.getLineas().add(linea);
             total += producto.getPrecio() * cantidad;
         }
@@ -77,6 +82,92 @@ public class PedidoService {
                 .toList();
     }
 
+    /**
+     * Pago SIMULADO: no se cobra dinero real. Para tarjeta se valida el número con el
+     * algoritmo de Luhn y que no esté vencida; se guardan solo los últimos 4 dígitos.
+     * Tarjetas que terminan en 0000 se rechazan a propósito (para mostrar un pago fallido).
+     */
+    @Transactional
+    public PedidoResponse pagar(Long pedidoId, String usuarioId, PagoRequest pago) {
+        Pedido pedido = pedidoRepository.findById(pedidoId)
+                .orElseThrow(() -> new ResourceNotFoundException("Pedido", "id", String.valueOf(pedidoId)));
+        if (!pedido.getUsuarioId().equals(usuarioId)) {
+            throw new BusinessException("PROHIBIDO", "Ese pedido no es tuyo.");
+        }
+        if (Pedido.ESTADO_PAGADO.equals(pedido.getEstado())) {
+            throw new BusinessException("YA_PAGADO", "Este pedido ya estaba pagado.");
+        }
+        String referencia;
+        if ("TRANSFERENCIA".equals(pago.metodo())) {
+            referencia = "Transferencia TR-" + pedido.getId();
+        } else {
+            String numero = pago.numeroTarjeta() == null ? "" : pago.numeroTarjeta().replaceAll("\\s|-", "");
+            if (!numero.matches("\\d{13,19}") || !luhnValido(numero)) {
+                throw new BusinessException("TARJETA_INVALIDA", "El número de tarjeta no es válido.");
+            }
+            if (pago.titular() == null || pago.titular().isBlank()) {
+                throw new BusinessException("TITULAR_REQUERIDO", "Escribe el nombre del titular.");
+            }
+            if (pago.cvv() == null || !pago.cvv().matches("\\d{3,4}")) {
+                throw new BusinessException("CVV_INVALIDO", "El CVV debe tener 3 o 4 números.");
+            }
+            if (!vigente(pago.vencimiento())) {
+                throw new BusinessException("TARJETA_VENCIDA", "La tarjeta está vencida o la fecha no es válida (MM/AA).");
+            }
+            if (numero.endsWith("0000")) {
+                throw new BusinessException("PAGO_RECHAZADO", "El banco rechazó el pago (tarjeta de prueba de rechazo).");
+            }
+            String tipo = "DEBITO".equals(pago.metodo()) ? "Débito" : "Crédito";
+            referencia = tipo + " **** " + numero.substring(numero.length() - 4);
+        }
+        pedido.setEstado(Pedido.ESTADO_PAGADO);
+        pedido.setMetodoPago(pago.metodo());
+        pedido.setReferenciaPago(referencia);
+        pedido.setFechaPago(Instant.now());
+        return aResponse(pedidoRepository.save(pedido));
+    }
+
+    /** "Mis ventas" del vendedor: pedidos con sus productos (solo sus líneas). La admin ve todo. */
+    @Transactional(readOnly = true)
+    public List<VentaResponse> ventas(String vendedorId, boolean esAdmin) {
+        List<Pedido> pedidos = esAdmin
+                ? pedidoRepository.findAllByOrderByFechaDesc()
+                : pedidoRepository.findDistinctByLineasVendedorIdOrderByFechaDesc(vendedorId);
+        return pedidos.stream().map(p -> {
+            var lineas = p.getLineas().stream()
+                    .filter(l -> esAdmin || vendedorId.equals(l.getVendedorId()))
+                    .map(l -> new PedidoResponse.Linea(l.getCodigoProducto(), l.getNombre(),
+                            l.getPrecioUnitario(), l.getCantidad()))
+                    .toList();
+            int total = lineas.stream().mapToInt(l -> l.precioUnitario() * l.cantidad()).sum();
+            return new VentaResponse(p.getId(), p.getFecha(), p.getEstado(), p.getUsuarioEmail(), lineas, total);
+        }).toList();
+    }
+
+    static boolean luhnValido(String numero) {
+        int suma = 0;
+        boolean doblar = false;
+        for (int i = numero.length() - 1; i >= 0; i--) {
+            int d = numero.charAt(i) - '0';
+            if (doblar) {
+                d *= 2;
+                if (d > 9) d -= 9;
+            }
+            suma += d;
+            doblar = !doblar;
+        }
+        return suma % 10 == 0;
+    }
+
+    static boolean vigente(String vencimiento) {
+        if (vencimiento == null || !vencimiento.matches("(0[1-9]|1[0-2])/\\d{2}")) {
+            return false;
+        }
+        int mes = Integer.parseInt(vencimiento.substring(0, 2));
+        int anio = 2000 + Integer.parseInt(vencimiento.substring(3));
+        return !YearMonth.of(anio, mes).isBefore(YearMonth.now());
+    }
+
     private static PedidoResponse aResponse(Pedido pedido) {
         return new PedidoResponse(
                 pedido.getId(),
@@ -86,7 +177,10 @@ public class PedidoService {
                 pedido.getLineas().stream()
                         .map(l -> new PedidoResponse.Linea(l.getCodigoProducto(), l.getNombre(),
                                 l.getPrecioUnitario(), l.getCantidad()))
-                        .toList()
+                        .toList(),
+                pedido.getMetodoPago(),
+                pedido.getReferenciaPago(),
+                pedido.getFechaPago()
         );
     }
 }

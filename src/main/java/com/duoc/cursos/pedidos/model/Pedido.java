@@ -24,6 +24,7 @@ import java.util.List;
 public class Pedido {
 
     public static final String ESTADO_CREADO = "CREADO";
+    public static final String ESTADO_PAGADO = "PAGADO";
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -43,6 +44,16 @@ public class Pedido {
 
     @Column(nullable = false)
     private Integer total;
+
+    // pago SIMULADO: método elegido y una referencia sin datos sensibles (ej: "Débito **** 4242")
+    @Column(name = "metodo_pago", length = 20)
+    private String metodoPago;
+
+    @Column(name = "referencia_pago", length = 60)
+    private String referenciaPago;
+
+    @Column(name = "fecha_pago")
+    private Instant fechaPago;
 
     @OneToMany(mappedBy = "pedido", cascade = CascadeType.ALL, orphanRemoval = true)
     private List<ItemPedido> lineas = new ArrayList<>();

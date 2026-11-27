@@ -33,8 +33,12 @@ public class SecurityConfig {
             .cors(cors -> cors.configurationSource(corsConfigurationSource()))
             .authorizeHttpRequests(authz -> authz
                 .requestMatchers("/api/auth/**", "/api/health", "/api/notificar", "/api/notificar/**").permitAll()
+                // "Mis productos" del vendedor sí pide sesión (va ANTES de la regla pública)
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/productos/mios").authenticated()
                 // El catálogo es público (se puede ver la tienda sin iniciar sesión)
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/productos/**").permitAll()
+                // Las fotos subidas por vendedores se muestran sin sesión
+                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/imagenes/**").permitAll()
                 // El formulario de contacto es público
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/contacto").permitAll()
                 .anyRequest().authenticated()

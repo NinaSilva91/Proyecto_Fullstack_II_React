@@ -40,4 +40,8 @@ public class ItemPedido {
 
     @Column(nullable = false)
     private Integer cantidad;
+
+    // vendedor dueño del producto al momento de comprar (null = producto de la tienda)
+    @Column(name = "vendedor_id", length = 64)
+    private String vendedorId;
 }

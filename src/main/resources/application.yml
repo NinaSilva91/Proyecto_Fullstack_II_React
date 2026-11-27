@@ -20,6 +20,12 @@ spring:
       hibernate:
         dialect: org.hibernate.dialect.PostgreSQLDialect
 
+  # Subida de fotos de productos (máximo 3 MB por archivo)
+  servlet:
+    multipart:
+      max-file-size: 3MB
+      max-request-size: 4MB
+
   # Perfil Spring activo (leído de SPRING_PROFILES_ACTIVE env var)
   profiles:
     active: ${SPRING_PROFILES_ACTIVE:default}
@@ -42,6 +48,10 @@ app:
     exposed-headers: ${CORS_EXPOSED_HEADERS:Authorization,Content-Type}
     allow-credentials: ${CORS_ALLOW_CREDENTIALS:false}
     max-age: ${CORS_MAX_AGE:3600}
+
+  # Fotos de productos: bucket S3 donde se guardan (en EC2 se accede con el rol LabInstanceProfile)
+  imagenes:
+    bucket: ${S3_BUCKET:}
 
   # Configuración Notificaciones (ntfy)
   notification:

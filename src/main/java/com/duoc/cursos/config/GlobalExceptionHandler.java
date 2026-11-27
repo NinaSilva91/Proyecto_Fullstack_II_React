@@ -114,9 +114,20 @@ public class GlobalExceptionHandler {
         HttpStatus status = HttpStatus.BAD_REQUEST;
         if ("RESOURCE_NOT_FOUND".equals(ex.getCode())) {
             status = HttpStatus.NOT_FOUND;
+        } else if ("PROHIBIDO".equals(ex.getCode())) {
+            status = HttpStatus.FORBIDDEN;
+        } else if ("NO_AUTENTICADO".equals(ex.getCode())) {
+            status = HttpStatus.UNAUTHORIZED;
         }
         return ResponseEntity.status(status)
                 .body(new ErrorResponse(ex.getCode(), ex.getMessage(), status.value()));
+    }
+
+    // --- Foto demasiado grande (límite en application.yml) ---
+    @ExceptionHandler(org.springframework.web.multipart.MaxUploadSizeExceededException.class)
+    public ResponseEntity<ErrorResponse> handleArchivoGrande(org.springframework.web.multipart.MaxUploadSizeExceededException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(new ErrorResponse("ARCHIVO_GRANDE", "La foto no puede pesar más de 3 MB.", HttpStatus.BAD_REQUEST.value()));
     }
 
     // --- Ruta no encontrada ---
