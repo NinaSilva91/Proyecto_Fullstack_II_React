@@ -4,6 +4,7 @@ import com.duoc.cursos.auth.dto.LoginResponse;
 import com.duoc.cursos.auth.dto.RegistroRequest;
 import com.duoc.cursos.auth.dto.UsuarioResponse;
 import com.duoc.cursos.auth.model.Usuario;
+import com.duoc.cursos.auth.model.Tratamiento;
 import com.duoc.cursos.auth.repository.UsuarioRepository;
 import com.duoc.cursos.common.exception.BusinessException;
 import lombok.extern.slf4j.Slf4j;
