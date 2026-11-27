@@ -39,6 +39,11 @@ public class UsuarioActual {
         public boolean esVendedor() {
             return roles.contains(VENDEDOR);
         }
+
+        /** Dueño/a de la tienda: el rol VENDEDOR es la dueña del negocio (o la admin). */
+        public boolean esDueno() {
+            return esAdmin() || esVendedor();
+        }
     }
 
     public Datos de(Jwt jwt) {

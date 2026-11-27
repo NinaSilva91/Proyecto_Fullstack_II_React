@@ -16,8 +16,7 @@ import java.util.List;
 /**
  * Reglas del catálogo:
  *  - cualquiera puede ver los productos
- *  - la ADMINISTRADORA puede crear, editar y borrar cualquier producto
- *  - un VENDEDOR solo puede crear productos propios y editar/borrar los suyos
+ *  - la DUEÑA de la tienda (rol VENDEDOR) y la ADMIN pueden crear, editar y borrar cualquier producto
  */
 @Service
 @RequiredArgsConstructor
@@ -54,7 +53,7 @@ public class ProductoService {
         }
         Producto producto = aplicar(new Producto(), request);
         // si lo crea un vendedor, el producto queda a su nombre; si lo crea la admin, es de la tienda
-        if (!quien.esAdmin()) {
+        if (!quien.esDueno()) {
             producto.setVendedorId(quien.id());
             producto.setVendedorNombre(quien.nombre() != null ? quien.nombre() : quien.email());
             producto.setDestacado(false); // solo la admin decide qué se destaca en el inicio
@@ -72,7 +71,7 @@ public class ProductoService {
         }
         boolean destacadoAntes = Boolean.TRUE.equals(producto.getDestacado());
         aplicar(producto, request);
-        if (!quien.esAdmin()) {
+        if (!quien.esDueno()) {
             producto.setDestacado(destacadoAntes);
         }
         return aResponse(productoRepository.save(producto));
@@ -83,12 +82,12 @@ public class ProductoService {
         productoRepository.delete(buscarPropio(codigo, quien));
     }
 
-    // la admin puede tocar todo; un vendedor solo lo que tiene su id
+    // la dueña y la admin pueden tocar todo el catálogo
     private Producto buscarPropio(String codigo, UsuarioActual.Datos quien) {
         Producto producto = productoRepository.findByCodigo(codigo)
                 .orElseThrow(() -> new ResourceNotFoundException("Producto", "codigo", codigo));
-        if (!quien.esAdmin() && !quien.id().equals(producto.getVendedorId())) {
-            throw new BusinessException("PROHIBIDO", "Solo puedes modificar tus propios productos.");
+        if (!quien.esDueno() && !quien.id().equals(producto.getVendedorId())) {
+            throw new BusinessException("PROHIBIDO", "Solo la dueña de la tienda puede modificar productos.");
         }
         return producto;
     }
