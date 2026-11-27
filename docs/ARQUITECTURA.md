@@ -71,10 +71,24 @@ flowchart LR
 | Contenedor | Tecnología | Dónde vive | Estado |
 |---|---|---|---|
 | Web React | React 19, TypeScript, Vite, Wouter, Tailwind 4 | este repositorio | ✅ |
-| API Gateway | AWS API Gateway (HTTP API) + autorizador Cognito | AWS | ⬜ por configurar |
-| API REST | Spring Boot (`fs2-api`) | AWS EC2 | 🟡 repo aparte, por integrar |
-| Identidad | AWS Cognito (User Pool + grupo `Admin`) | AWS | 🟡 |
-| Base de datos | Supabase (PostgreSQL) | Supabase | 🟡 |
+| API Gateway | AWS API Gateway (HTTP API) `fs2-api-gateway` | AWS us-east-1 | ✅ |
+| API REST | Spring Boot (`fs2-api`, rama `feature/api`) | AWS EC2 `fs2-api` (t3.small) | ✅ |
+| Identidad | AWS Cognito (User Pool `secret-sweet-maid-usuarios` + grupos `Admin`, `CLIENTE`, `VENDEDOR`) | AWS us-east-1 | ✅ |
+| Base de datos | Supabase (PostgreSQL) proyecto `secret-sweet-maid` | Supabase us-east-1 | ✅ |
+
+### Infraestructura desplegada (Prueba 3)
+
+| Pieza | Dato | Notas |
+|---|---|---|
+| Web | https://proyecto-fullstack-ii-react-5rbp.vercel.app | Vercel publica la rama `prueba3-nina` |
+| `VITE_API_URL` | `https://sryo2aykke.execute-api.us-east-1.amazonaws.com/api` | variable de entorno en Vercel |
+| API Gateway | HTTP API `fs2-api-gateway`, ruta `ANY /api/{proxy+}` | reenvía a `http://<IP elástica>:8080/api/{proxy}` |
+| EC2 | Amazon Linux 2023, t3.small, IP elástica, rol `LabInstanceProfile` | servicio systemd `fs2-api` (Java 21) en el puerto 8080 |
+| Cognito | User Pool `us-east-1_WGai4zjkT`, cliente `secret-sweet-maid-web` (sin secret, `ALLOW_USER_PASSWORD_AUTH`) | grupos `Admin`, `CLIENTE`, `VENDEDOR` |
+| Supabase | proyecto `secret-sweet-maid`, conexión *Session pooler* (IPv4) | Hibernate crea las tablas; el backend siembra los 29 productos |
+
+> Los secretos (contraseña de la base de datos) **no** están en el repositorio: viven solo en el `.env` del servidor EC2.
+> En AWS Academy el laboratorio se apaga a las 4 horas: al volver a encenderlo, el EC2 arranca y el servicio `fs2-api` se levanta solo; la IP elástica no cambia.
 
 **Modo sin backend:** si `VITE_API_URL` no está definida, la web funciona en modo demostración (catálogo local en `src/data/productos.ts`, sesión y carrito en LocalStorage). Así se puede revisar la UI sin AWS.
 
