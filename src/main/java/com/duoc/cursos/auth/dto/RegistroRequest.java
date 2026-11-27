@@ -34,6 +34,10 @@ public class RegistroRequest {
     @Size(max = 20)
     private String tipoUsuario;
 
+    // OJOU, GOSHUJIN u OKYAKU (cómo la tienda saluda a la persona)
+    @Size(max = 20)
+    private String tratamiento;
+
     @Size(max = 50)
     private String region;
 

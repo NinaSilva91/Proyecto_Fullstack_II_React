@@ -26,8 +26,9 @@ import java.util.Map;
 import java.util.UUID;
 
 /**
- * Fotos de productos.
- *  POST /api/imagenes        → (Admin o Vendedor) sube una foto y devuelve su ruta "/api/imagenes/productos/xxx.jpg"
+ * Fotos de productos y de perfil.
+ *  POST /api/imagenes                    → (dueña o admin) foto de producto: "/api/imagenes/productos/xxx.jpg"
+ *  POST /api/imagenes?carpeta=perfiles   → (cualquier persona con sesión) su foto de perfil
  *  GET  /api/imagenes/{...}  → (público) entrega la foto para mostrarla en la tienda
  * Las fotos se guardan en un bucket S3 PRIVADO: nadie entra directo al bucket, todo pasa por el backend.
  */
@@ -55,9 +56,15 @@ public class ImagenController {
 
     @PostMapping(consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ApiResponse<Map<String, String>>> subir(@AuthenticationPrincipal Jwt jwt,
-                                                                   @RequestParam("archivo") MultipartFile archivo)
+                                                                   @RequestParam("archivo") MultipartFile archivo,
+                                                                   @RequestParam(value = "carpeta", defaultValue = "productos") String carpeta)
             throws IOException {
-        usuarioActual.exigirAdminOVendedor(jwt);
+        boolean esPerfil = "perfiles".equals(carpeta);
+        if (esPerfil) {
+            usuarioActual.de(jwt); // basta con tener sesión
+        } else {
+            usuarioActual.exigirAdminOVendedor(jwt);
+        }
         if (bucket == null || bucket.isBlank()) {
             throw new BusinessException("SIN_ALMACENAMIENTO", "El servidor no tiene configurado dónde guardar fotos.");
         }
@@ -68,7 +75,7 @@ public class ImagenController {
         if (extension == null) {
             throw new BusinessException("FORMATO_NO_PERMITIDO", "Solo se aceptan fotos JPG, PNG, WEBP o GIF.");
         }
-        String clave = "productos/" + UUID.randomUUID() + "." + extension;
+        String clave = (esPerfil ? "perfiles/" : "productos/") + UUID.randomUUID() + "." + extension;
         s3.putObject(PutObjectRequest.builder()
                         .bucket(bucket)
                         .key(clave)
@@ -79,15 +86,15 @@ public class ImagenController {
                 .body(ApiResponse.ok(Map.of("ruta", "/api/imagenes/" + clave), "Foto subida"));
     }
 
-    @GetMapping("/productos/{nombre:.+}")
-    public ResponseEntity<byte[]> ver(@PathVariable String nombre) {
+    @GetMapping("/{carpeta:productos|perfiles}/{nombre:.+}")
+    public ResponseEntity<byte[]> ver(@PathVariable String carpeta, @PathVariable String nombre) {
         if (bucket == null || bucket.isBlank() || nombre.contains("/") || nombre.contains("..")) {
             return ResponseEntity.notFound().build();
         }
         try {
             ResponseBytes<GetObjectResponse> objeto = s3.getObjectAsBytes(GetObjectRequest.builder()
                     .bucket(bucket)
-                    .key("productos/" + nombre)
+                    .key(carpeta + "/" + nombre)
                     .build());
             String tipo = objeto.response().contentType();
             return ResponseEntity.ok()

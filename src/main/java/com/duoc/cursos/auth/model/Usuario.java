@@ -50,4 +50,12 @@ public class Usuario {
 
     @Column(name = "direccion", length = 150)
     private String direccion;
+
+    // cómo saludar en la tienda: OJOU (Ojou-sama), GOSHUJIN (Goshujin-sama) u OKYAKU (Okyaku-sama, sin género)
+    @Column(name = "tratamiento", length = 20)
+    private String tratamiento;
+
+    // ruta de la foto de perfil guardada en S3 (ej: "/api/imagenes/perfiles/abc.jpg")
+    @Column(name = "foto_perfil", length = 255)
+    private String fotoPerfil;
 }

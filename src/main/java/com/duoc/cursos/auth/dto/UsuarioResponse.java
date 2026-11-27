@@ -18,6 +18,8 @@ public class UsuarioResponse {
     private String region;
     private String comuna;
     private String direccion;
+    private String tratamiento;
+    private String fotoPerfil;
     // true cuando Cognito pidió verificación del email (el frontend debe pedir el código)
     private Boolean requiereVerificacion;
 }

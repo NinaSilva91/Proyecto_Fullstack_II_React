@@ -1,6 +1,8 @@
 package com.duoc.cursos.auth.controller;
 
 import com.duoc.cursos.auth.dto.ActualizarDireccionRequest;
+import com.duoc.cursos.auth.dto.ActualizarPerfilRequest;
+import com.duoc.cursos.auth.model.Tratamiento;
 import com.duoc.cursos.auth.dto.CambiarContrasenaRequest;
 import com.duoc.cursos.auth.dto.ConfirmarCambioCorreoRequest;
 import com.duoc.cursos.auth.dto.SolicitarCambioCorreoRequest;
@@ -62,6 +64,25 @@ public class UsuarioController {
         return ResponseEntity.ok(ApiResponse.ok(aResponse(guardado), "Dirección actualizada exitosamente"));
     }
 
+    /** Perfil de la tienda: cómo saludarla (tratamiento) y su foto. Solo cambia lo que venga. */
+    @PatchMapping("/perfil")
+    public ResponseEntity<ApiResponse<UsuarioResponse>> actualizarPerfil(
+            @AuthenticationPrincipal Jwt jwt,
+            @Valid @RequestBody ActualizarPerfilRequest req) {
+        Usuario usuario = obtener(jwt);
+        if (req.getTratamiento() != null) {
+            usuario.setTratamiento(Tratamiento.normalizar(req.getTratamiento()));
+        }
+        if (req.getFotoPerfil() != null) {
+            String foto = req.getFotoPerfil().trim();
+            if (!foto.isEmpty() && !foto.startsWith("/api/imagenes/perfiles/")) {
+                throw new com.duoc.cursos.common.exception.BusinessException("FOTO_INVALIDA", "La foto debe subirse desde la tienda.");
+            }
+            usuario.setFotoPerfil(foto.isEmpty() ? null : foto);
+        }
+        return ResponseEntity.ok(ApiResponse.ok(aResponse(usuarioRepository.save(usuario)), "Perfil actualizado"));
+    }
+
     /** Cambio de contraseña con las validaciones de Cognito (contraseña actual + política nueva) */
     @PostMapping("/cambiar-contrasena")
     public ResponseEntity<ApiResponse<Void>> cambiarContrasena(
@@ -116,6 +137,8 @@ public class UsuarioController {
                 .region(usuario.getRegion())
                 .comuna(usuario.getComuna())
                 .direccion(usuario.getDireccion())
+                .tratamiento(usuario.getTratamiento())
+                .fotoPerfil(usuario.getFotoPerfil())
                 .build();
     }
 

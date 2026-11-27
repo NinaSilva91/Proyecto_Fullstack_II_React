@@ -108,6 +108,7 @@ public class AuthService {
         usuarioLocal.setRegion(trimOrNull(req.getRegion()));
         usuarioLocal.setComuna(trimOrNull(req.getComuna()));
         usuarioLocal.setDireccion(trimOrNull(req.getDireccion()));
+        usuarioLocal.setTratamiento(Tratamiento.normalizar(req.getTratamiento()));
 
         Usuario saved = usuarioRepository.save(usuarioLocal);
 
@@ -126,6 +127,7 @@ public class AuthService {
                 .region(saved.getRegion())
                 .comuna(saved.getComuna())
                 .direccion(saved.getDireccion())
+                .tratamiento(saved.getTratamiento())
                 .build();
     }
 
