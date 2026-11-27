@@ -70,7 +70,7 @@ const Contacto = () => {
       <Mensaje mensaje={mensaje} />
       <form onSubmit={handleSubmit} noValidate className="panel p-6">
         <Field id="contacto-nombre" label="Nombre" value={datos.nombre} onChange={cambiar("nombre")} error={errores.nombre} maxLength={100} autoComplete="name" />
-        <Field id="contacto-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duoc.cl" maxLength={100} autoComplete="email" />
+        <Field id="contacto-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duocuc.cl" maxLength={100} autoComplete="email" />
         <Field id="contacto-comentario" label="Comentario" multilinea value={datos.comentario} onChange={cambiar("comentario")} error={errores.comentario} maxLength={500} />
         {/* este contador me muestra cuánto espacio queda mientras escribo */}
         <p className="-mt-2 mb-4 text-right text-xs">{datos.comentario.length}/500</p>

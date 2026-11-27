@@ -219,7 +219,7 @@ const Register = () => {
           <Field id="registro-nombre" label="Nombre" value={datos.nombre} onChange={cambiar("nombre")} error={errores.nombre} maxLength={100} autoComplete="given-name" />
           <Field id="registro-apellidos" label="Apellidos" value={datos.apellidos} onChange={cambiar("apellidos")} error={errores.apellidos} maxLength={100} autoComplete="family-name" />
         </div>
-        <Field id="registro-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duoc.cl" maxLength={100} autoComplete="email" />
+        <Field id="registro-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duocuc.cl" maxLength={100} autoComplete="email" />
         {/* la contraseña viaja al backend (Cognito): mínimo 8 con mayúscula, minúscula, número y símbolo */}
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field

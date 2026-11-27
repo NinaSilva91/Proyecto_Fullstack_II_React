@@ -284,7 +284,7 @@ const Login = () => {
         <form onSubmit={handleOlvide} noValidate className="panel p-6">
           <Field
             id="olvide-correo" label="Correo electrónico de tu cuenta" type="email" value={correo}
-            onChange={setCorreo} error={errores.correo} placeholder="nombre@duoc.cl" autoComplete="email" maxLength={100}
+            onChange={setCorreo} error={errores.correo} placeholder="nombre@duocuc.cl" autoComplete="email" maxLength={100}
           />
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className="boton" disabled={enviando}>
@@ -358,7 +358,7 @@ const Login = () => {
       <form onSubmit={handleSubmit} noValidate className="panel p-6">
         <Field
           id="login-correo" label="Correo electrónico" type="email" value={correo} onChange={setCorreo}
-          error={errores.correo} placeholder="nombre@duoc.cl" autoComplete="email" maxLength={100}
+          error={errores.correo} placeholder="nombre@duocuc.cl" autoComplete="email" maxLength={100}
         />
         <Field
           id="login-clave" label="Contraseña" type="password" value={clave} onChange={setClave}
