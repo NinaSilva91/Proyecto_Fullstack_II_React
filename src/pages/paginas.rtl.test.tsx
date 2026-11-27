@@ -2,7 +2,7 @@
 // pruebas de páginas con React Testing Library: flujos reales de la tienda en modo local (sin backend)
 import { act, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import { Rutas } from "../App";
 import { productos } from "../data/productos";
 import { conSesion, renderConProviders } from "../test/renderConProviders";
@@ -40,6 +40,8 @@ describe("Login", () => {
 });
 
 describe("Catálogo y carrito", () => {
+  beforeEach(() => conSesion());
+
   it("filtra la merch por maid", async () => {
     renderConProviders(app, { ruta: "/productos" });
     const total = screen.getAllByRole("article").length;
@@ -63,19 +65,42 @@ describe("Catálogo y carrito", () => {
     expect(screen.queryByRole("button", { name: "Agregar al carrito" })).toBeNull();
   });
 
-  it("carrito: pide login para comprar y con sesión finaliza la compra demo", async () => {
+  it("carrito: finalizar compra lleva al pago simulado y se paga con tarjeta de prueba", async () => {
     const p = productos[0];
     localStorage.setItem("ssm_carrito", JSON.stringify([{ ...p, cantidad: 2 }]));
-    const { unmount } = renderConProviders(app, { ruta: "/carrito" });
-    expect(screen.getByRole("link", { name: "inicia sesión" })).toBeInTheDocument();
-    unmount();
-
-    conSesion();
     renderConProviders(app, { ruta: "/carrito" });
     expect(screen.getByText(/Total:/)).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Finalizar compra" }));
-    expect(screen.getByText(/Gracias por tu compra, Nina/)).toBeInTheDocument();
+    expect(await screen.findByText(/Pagar pedido/)).toBeInTheDocument();
     expect(screen.getByLabelText("Productos en el carrito")).toHaveTextContent("0");
+
+    // datos inválidos → errores
+    await userEvent.click(screen.getByRole("button", { name: /Pagar \$/ }));
+    expect(screen.getByText("El número de tarjeta no es válido.")).toBeInTheDocument();
+
+    // tarjeta de rechazo
+    await userEvent.type(screen.getByLabelText("Número de tarjeta"), "4111000000080000");
+    await userEvent.type(screen.getByLabelText("Nombre del titular"), "Nina Silva");
+    await userEvent.type(screen.getByLabelText("Vencimiento (MM/AA)"), "12/39");
+    await userEvent.type(screen.getByLabelText("CVV"), "123");
+    await userEvent.click(screen.getByRole("button", { name: /Pagar \$/ }));
+    expect(screen.getByText(/rechazó el pago/)).toBeInTheDocument();
+
+    // tarjeta aprobada
+    await userEvent.clear(screen.getByLabelText("Número de tarjeta"));
+    await userEvent.type(screen.getByLabelText("Número de tarjeta"), "4242424242424242");
+    await userEvent.click(screen.getByRole("button", { name: /Pagar \$/ }));
+    expect(screen.getByText("¡Pago aprobado! 💖")).toBeInTheDocument();
+    expect(screen.getByText(/Débito \*\*\*\* 4242/)).toBeInTheDocument();
+  });
+
+  it("carrito: transferencia también aprueba el pago demo", async () => {
+    localStorage.setItem("ssm_carrito", JSON.stringify([{ ...productos[1], cantidad: 1 }]));
+    renderConProviders(app, { ruta: "/carrito" });
+    await userEvent.click(screen.getByRole("button", { name: "Finalizar compra" }));
+    await userEvent.click(await screen.findByText("Transferencia"));
+    await userEvent.click(screen.getByRole("button", { name: "Ya hice la transferencia" }));
+    expect(screen.getByText(/Transferencia TR-/)).toBeInTheDocument();
   });
 
   it("carrito: quitar y vaciar", async () => {
@@ -93,6 +118,7 @@ describe("Catálogo y carrito", () => {
 
 describe("Formularios", () => {
   it("contacto valida y luego envía (modo local)", async () => {
+    conSesion();
     renderConProviders(app, { ruta: "/contacto" });
     const form = screen.getByLabelText("Comentario").closest("form")!;
     await userEvent.click(within(form).getByRole("button"));

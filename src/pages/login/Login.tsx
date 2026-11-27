@@ -14,18 +14,35 @@ import api, { type LoginCredentials } from "../../clients/api";
 import { entorno } from "../../config/entorno";
 import { iniciarSesion } from "../../utils/auth";
 import { guardarSesion, leerYBorrarCuentaCreada, leerYBorrarDestinoTrasLogin, type Sesion } from "../../utils/storage";
+import { rolDesdeRoles } from "../../utils/roles";
 import { hayErrores, validarCorreo, validarPassword } from "../../utils/validators";
 
-// arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend
-const sesionDesdeApi = (correo: string): Sesion => {
+// arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend.
+// El rol sale de los grupos de Cognito del token; si el token no trae grupos,
+// le pregunto al backend (/usuarios/mi), que guarda el rol elegido al registrarse.
+const sesionDesdeApi = async (correo: string): Promise<Sesion> => {
   const usuario = api.getCurrentUser();
-  const esAdmin = usuario?.roles?.some((r) => r.toLowerCase() === "admin") ?? false;
+  let roles = usuario?.roles ?? [];
+  if (roles.length === 0) {
+    try {
+      roles = (await api.miPerfil()).roles ?? [];
+    } catch {
+      /* si falla, queda como Cliente */
+    }
+  }
   return {
     nombre: usuario?.nombre?.trim() || correo.split("@")[0],
     correo,
-    rol: esAdmin ? "Admin" : "Cliente",
+    rol: rolDesdeRoles(roles),
   };
 };
+
+const bienvenida = (rol: Sesion["rol"]): string =>
+  rol === "Admin"
+    ? "¡Bienvenida/o administrador/a!"
+    : rol === "Vendedor"
+      ? "¡Bienvenida/o vendedor/a! Revisa tu panel para publicar productos."
+      : "¡Bienvenida/o a Secret Sweet Maid!";
 
 const Login = () => {
   // al entrar le aviso al SesionContext quién inició sesión
@@ -60,18 +77,16 @@ const Login = () => {
   // MODO LOCAL (demo): sin backend configurado, la sesión queda en el navegador
   const demoLocal = !entorno.apiUrl;
 
-  const terminarSesion = (correoLimpio: string) => {
-    const sesion = demoLocal
-      ? iniciarSesion(correoLimpio, clave)
-      : sesionDesdeApi(correoLimpio);
+  const terminarSesion = async (correoLimpio: string) => {
+    const sesion = demoLocal ? iniciarSesion(correoLimpio, clave) : await sesionDesdeApi(correoLimpio);
     guardarSesion(sesion);
     onLogin(sesion); // le aviso a App.tsx quién entró
     setMensaje({
       tipo: "exito",
-      texto: sesion.rol === "Admin" ? "¡Bienvenida/o administrador/a!" : "¡Bienvenida/o a Secret Sweet Maid!",
+      texto: bienvenida(sesion.rol),
     });
-    // si venía de una página segura (ej: /cuenta) vuelvo ahí; si no, al inicio
-    const destino = leerYBorrarDestinoTrasLogin() ?? "/";
+    // si venía de una página segura (ej: /cuenta) vuelvo ahí; si no, el vendedor va a su panel y el resto al inicio
+    const destino = leerYBorrarDestinoTrasLogin() ?? (sesion.rol === "Vendedor" ? "/vendedor" : "/");
     temporizador.current = setTimeout(() => irA(destino), 900); // espero un poquito para que se alcance a leer el mensaje
   };
 
@@ -87,7 +102,7 @@ const Login = () => {
 
     // demo local sin backend: entra directo
     if (demoLocal) {
-      terminarSesion(correo.trim());
+      await terminarSesion(correo.trim());
       return;
     }
 
@@ -103,7 +118,7 @@ const Login = () => {
         return;
       }
 
-      terminarSesion(correo.trim());
+      await terminarSesion(correo.trim());
     } catch (problema) {
       // si la cuenta no está verificada, muestro el paso del código que Cognito mandó al correo
       if (problema instanceof Error && problema.message.toLowerCase().includes("sin verificar")) {
@@ -161,7 +176,7 @@ const Login = () => {
     setEnviando(true);
     try {
       await api.completarNuevaContrasena(sesionPendiente?.email ?? correo.trim(), sesionPendiente?.session, claveNueva);
-      terminarSesion(sesionPendiente?.email ?? correo.trim());
+      await terminarSesion(sesionPendiente?.email ?? correo.trim());
     } catch (problema) {
       setMensaje({ tipo: "fallo", texto: problema instanceof Error ? problema.message : "No se pudo activar la cuenta." });
     } finally {

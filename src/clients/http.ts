@@ -136,3 +136,27 @@ export const servidorResponde = async (): Promise<boolean> => {
     return false;
   }
 };
+
+// POST multipart (para subir fotos): NO pongo Content-Type, el navegador lo arma con el "boundary"
+export const subirArchivo = async <TRes>(ruta: string, datos: FormData, op: OpcionesPeticion = {}): Promise<TRes> => {
+  const token = leerToken();
+  const respuesta = await fetch(`${BASE}${ruta}`, {
+    method: "POST",
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+    body: datos,
+  }).catch(envolverErrorRed);
+  let json: ApiResponse<TRes> | null = null;
+  try {
+    json = (await respuesta.json()) as ApiResponse<TRes>;
+  } catch {
+    /* sin JSON: decido abajo */
+  }
+  if (!respuesta.ok || json?.success === false) {
+    throw new ApiError(
+      json?.error ?? op.codigoError ?? "ERROR",
+      json?.message || json?.mensaje || op.mensajeError || "No pudimos subir el archivo.",
+      respuesta.status,
+    );
+  }
+  return json?.data as TRes;
+};

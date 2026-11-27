@@ -6,9 +6,31 @@ import { useState } from "react";
 import { Link, useLocation } from "wouter";
 import { useCarrito } from "../../hooks/useCarrito";
 import { useSesionContext } from "../../hooks/useSesionContext";
+import { etiquetaRol } from "../../utils/roles";
+import type { Rol } from "../../utils/storage";
 import Insignia from "../atoms/Insignia";
 
-// acá puse la lista de links; si agrego una página nueva, solo agrego una línea
+// opciones extra según el ROL (cliente, vendedor o admin)
+const enlacesPorRol: Record<Rol, { href: string; texto: string }[]> = {
+  Cliente: [
+    { href: "/mis-pedidos", texto: "🧾 Mis pedidos" },
+    { href: "/cuenta", texto: "👤 Mi cuenta" },
+  ],
+  Vendedor: [
+    { href: "/vendedor", texto: "📊 Mi panel" },
+    { href: "/vendedor/productos", texto: "🛍️ Mis productos" },
+    { href: "/vendedor/ventas", texto: "💰 Mis ventas" },
+    { href: "/mis-pedidos", texto: "🧾 Mis compras" },
+    { href: "/cuenta", texto: "👤 Mi cuenta" },
+  ],
+  Admin: [
+    { href: "/admin", texto: "🛠️ Mantenedores" },
+    { href: "/vendedor/ventas", texto: "💰 Todas las ventas" },
+    { href: "/cuenta", texto: "👤 Mi cuenta" },
+  ],
+};
+
+// links de la TIENDA: solo se muestran con la sesión iniciada (sin sesión solo se ve login/registro)
 const enlaces = [
   { href: "/", texto: "Inicio" },
   { href: "/historia", texto: "Nuestra historia" },
@@ -29,7 +51,9 @@ const Menu = () => {
   const cerrar = () => setAbierto(false);
 
   // acá reviso si el link es la página donde estoy, para subrayarlo
-  const esActivo = (href: string) => (href === "/" ? ubicacion === "/" : ubicacion.startsWith(href));
+  // "/" y "/vendedor" se marcan solo si es exactamente esa página (si no, "/vendedor/ventas" marcaría ambos)
+  const esActivo = (href: string) =>
+    href === "/" || href === "/vendedor" ? ubicacion === href : ubicacion.startsWith(href);
   const claseLink = (href: string) =>
     `flex items-center justify-between rounded-full px-4 py-2 font-bold text-white transition ${
       esActivo(href) ? "bg-white/90 !text-rosa-500 shadow" : "hover:bg-white/25"
@@ -41,7 +65,7 @@ const Menu = () => {
     <header className="sticky top-0 z-40 bg-rosa-300 text-white shadow-lg shadow-rosa-300/40 lg:col-span-3 lg:h-screen lg:self-start lg:overflow-y-auto lg:rounded-r-3xl xl:col-span-2">
       {/* fila de arriba: el logo y el botón ☰ (el botón solo aparece en celular) */}
       <div className="flex items-center justify-between px-4 py-3 lg:flex-col lg:gap-2 lg:px-5 lg:pt-8 lg:pb-4">
-        <Link href="/" onClick={cerrar} className="text-lg font-extrabold leading-tight text-white lg:text-center lg:text-xl">
+        <Link href={sesion ? "/" : "/login"} onClick={cerrar} className="text-lg font-extrabold leading-tight text-white lg:text-center lg:text-xl">
           Secret Sweet Maid
         </Link>
         <button
@@ -57,34 +81,37 @@ const Menu = () => {
 
       {/* los links: en celular están escondidos hasta tocar ☰ y en computador se ven siempre */}
       <nav className={`${abierto ? "block" : "hidden"} px-4 pb-6 lg:block lg:px-5`}>
-        <ul className="flex flex-col gap-1.5">
-          {enlaces.map((e) => (
-            <li key={e.href}>
-              <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
-                {e.texto}
-                {e.href === "/carrito" && contador}
-              </Link>
-            </li>
-          ))}
-        </ul>
-
-        <hr className="my-4 border-white/40" />
+        {sesion && (
+          <>
+            <ul className="flex flex-col gap-1.5">
+              {enlaces.map((e) => (
+                <li key={e.href}>
+                  <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
+                    {e.texto}
+                    {e.href === "/carrito" && contador}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <hr className="my-4 border-white/40" />
+          </>
+        )}
 
         {/* acá cambia según haya sesión iniciada o no */}
         {sesion ? (
           <div className="text-center">
             <p className="text-sm font-bold">Hola, {sesion.nombre}</p>
-            <p className="mb-3 text-xs">{sesion.rol === "Admin" ? "Administrador/a" : "Cliente"}</p>
-            {/* mantenedores (los 2 mantenedores del proyecto): solo para quien sea Admin */}
-            {sesion.rol === "Admin" && (
-              <Link href="/admin" onClick={cerrar} className="boton-suave mb-2 block w-full no-underline">
-                Mantenedores
-              </Link>
-            )}
-            {/* mi cuenta (punto 4 de las mejoras): última compra y edición de mis datos */}
-            <Link href="/cuenta" onClick={cerrar} className="boton-suave mb-2 block w-full no-underline">
-              Mi cuenta
-            </Link>
+            <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
+            {/* opciones según el rol: cliente (pedidos), vendedor (panel/productos/ventas), admin (mantenedores) */}
+            <ul className="mb-3 flex flex-col gap-1.5 text-left">
+              {enlacesPorRol[sesion.rol].map((e) => (
+                <li key={e.href}>
+                  <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
+                    {e.texto}
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <button
               type="button"
               className="boton-suave w-full"
@@ -98,6 +125,9 @@ const Menu = () => {
           </div>
         ) : (
           <ul className="flex flex-col gap-1.5">
+            <li className="mb-2 px-2 text-center text-sm font-semibold">
+              Inicia sesión para ver la tienda, las maids y la merch 💖
+            </li>
             <li>
               <Link href="/login" onClick={cerrar} className={claseLink("/login")}>
                 Iniciar sesión

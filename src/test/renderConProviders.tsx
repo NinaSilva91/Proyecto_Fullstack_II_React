@@ -26,5 +26,5 @@ export const renderConProviders = (
 };
 
 // deja una sesión guardada (como si alguien ya hubiera iniciado sesión)
-export const conSesion = (rol: "Admin" | "Cliente" = "Cliente") =>
+export const conSesion = (rol: "Admin" | "Vendedor" | "Cliente" = "Cliente") =>
   localStorage.setItem("ssm_sesion", JSON.stringify({ nombre: "Nina", correo: "nina@duoc.cl", rol }));

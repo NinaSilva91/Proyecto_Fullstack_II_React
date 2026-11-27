@@ -2,9 +2,10 @@
 // La hice aparte porque si un archivo no existe, en vez de mostrar la imagen rota
 // muestra un cuadrito rosado que me dice cuál archivo falta (así lo encuentro rápido).
 import { useState } from "react";
+import { urlImagen } from "../../utils/imagen";
 
 interface PhotoProps {
-  src: string; // ruta de la imagen, por ejemplo "/imgs/aimi.webp"
+  src: string; // ruta de la imagen, ej: "/imgs/aimi.webp" o una foto subida "/api/imagenes/productos/x.jpg"
   alt: string; // descripción corta de la foto (sirve para accesibilidad)
   className?: string; // acá le paso el tamaño y la forma
   contener?: boolean; // true = la foto se ve completa; false = se recorta para llenar el espacio
@@ -29,7 +30,7 @@ const Photo = ({ src, alt, className = "", contener = false }: PhotoProps) => {
 
   return (
     <img
-      src={src}
+      src={urlImagen(src)}
       alt={alt}
       loading="lazy"
       onError={() => setFallo(true)}

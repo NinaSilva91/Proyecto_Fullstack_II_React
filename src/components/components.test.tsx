@@ -81,15 +81,30 @@ describe("moléculas", () => {
 });
 
 describe("organismo Menu", () => {
-  it("sin sesión ofrece iniciar sesión", () => {
+  it("sin sesión solo ofrece iniciar sesión o registrarse (sin links de la tienda)", () => {
     renderConProviders(<Menu />);
     expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Nuestra Merch" })).toBeNull();
+  });
+
+  it("cliente ve sus pedidos y vendedor ve su panel", () => {
+    conSesion("Cliente");
+    const { unmount } = renderConProviders(<Menu />);
+    expect(screen.getByRole("link", { name: /Mis pedidos/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Mis productos/ })).toBeNull();
+    unmount();
+    conSesion("Vendedor");
+    renderConProviders(<Menu />);
+    expect(screen.getByRole("link", { name: /Mis productos/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Mis ventas/ })).toBeInTheDocument();
+    expect(screen.getByText("Vendedor/a")).toBeInTheDocument();
   });
 
   it("con sesión Admin muestra los mantenedores y permite cerrar sesión", async () => {
     conSesion("Admin");
     renderConProviders(<Menu />);
-    expect(screen.getByRole("link", { name: "Mantenedores" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Mantenedores/ })).toBeInTheDocument();
+    expect(screen.getByText("Administrador/a")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
     expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();
   });

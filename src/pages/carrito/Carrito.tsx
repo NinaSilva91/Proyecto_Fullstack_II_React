@@ -4,7 +4,7 @@
 // Al "Finalizar compra" mando el carrito al backend (POST /api/pedidos): ahí se valida
 // el stock, se descuentan unidades y queda guardado el pedido con su número.
 import { useState } from "react";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
 import CatalogoEstado from "../../components/molecules/CatalogoEstado";
 import PageTitle from "../../components/atoms/PageTitle";
 import CantidadInput from "../../components/molecules/CantidadInput";
@@ -15,6 +15,7 @@ import { useSesionContext } from "../../hooks/useSesionContext";
 import { entorno } from "../../config/entorno";
 import { crearPedido, type Pedido } from "../../clients/pedidos";
 import { calcularTotal } from "../../utils/carrito";
+import { guardarPedidoDemo } from "../../utils/storage";
 import { formatearPrecio } from "../../utils/formato";
 
 const Carrito = () => {
@@ -26,12 +27,16 @@ const Carrito = () => {
   const [pedidoCreado, setPedidoCreado] = useState<Pedido | null>(null);
   const [enviando, setEnviando] = useState(false);
   const [error, setError] = useState("");
+  const [, irA] = useLocation();
 
   const finalizarCompra = async () => {
     // sin backend configurado la compra sigue siendo "de mentirita" (como antes)
     if (!entorno.apiUrl) {
-      setPedidoCreado({ id: 0, fecha: new Date().toISOString(), estado: "DEMO", total: calcularTotal(carrito) });
+      const demo = { id: Date.now() % 100000, fecha: new Date().toISOString(), estado: "CREADO", total: calcularTotal(carrito) };
+      guardarPedidoDemo(demo);
+      setPedidoCreado(demo);
       onVaciar();
+      irA("/checkout/demo"); // siguiente paso: elegir método de pago
       return;
     }
 
@@ -44,6 +49,7 @@ const Carrito = () => {
       );
       setPedidoCreado(pedido);
       onVaciar();
+      irA(`/checkout/${pedido.id}`); // siguiente paso: elegir método de pago
     } catch (problema) {
       setError(problema instanceof Error ? problema.message : "No se pudo registrar el pedido.");
     } finally {

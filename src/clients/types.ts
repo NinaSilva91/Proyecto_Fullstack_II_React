@@ -116,6 +116,8 @@ export interface ProductoResponse {
   tipo: string;
   imagen: string;
   destacado?: boolean;
+  vendedorId?: string | null; // null = producto de la tienda
+  vendedorNombre?: string | null;
 }
 
 // cuerpo del POST/PUT del mantenedor de productos
@@ -142,11 +144,42 @@ export interface CrearPedidoRequest {
   items: ItemPedidoRequest[];
 }
 
+export type EstadoPedido = "CREADO" | "PAGADO" | string;
+
 export interface PedidoResponse {
   id: number;
   fecha: string;
-  estado: string;
+  estado: EstadoPedido;
   total: number;
+  metodoPago?: MetodoPago | null;
+  referenciaPago?: string | null; // ej: "Débito **** 4242" (nunca el número completo)
+  fechaPago?: string | null;
+}
+
+// ---------- pago SIMULADO (POST /pedidos/{id}/pagar) ----------
+export type MetodoPago = "DEBITO" | "CREDITO" | "TRANSFERENCIA";
+
+export interface PagoRequest {
+  metodo: MetodoPago;
+  numeroTarjeta?: string;
+  titular?: string;
+  vencimiento?: string; // "MM/AA"
+  cvv?: string;
+}
+
+// ---------- ventas del vendedor (GET /pedidos/ventas) ----------
+export interface VentaResponse {
+  pedidoId: number;
+  fecha: string;
+  estado: EstadoPedido;
+  compradorEmail: string | null;
+  lineas: LineaPedidoResponse[];
+  totalVendedor: number;
+}
+
+// ---------- fotos (POST /imagenes, multipart) ----------
+export interface ImagenSubidaResponse {
+  ruta: string; // ej: "/api/imagenes/productos/abc.jpg"
 }
 
 export interface LineaPedidoResponse {
