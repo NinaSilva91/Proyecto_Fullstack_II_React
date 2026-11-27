@@ -25,6 +25,7 @@ export const iniciarSesion = (correo: string, clave: string): Sesion => {
       nombre: usuario?.nombre ?? correoLimpio.split("@")[0],
       correo: correoLimpio,
       rol: usuario?.tipoUsuario === "vendedor" ? "Vendedor" : "Cliente",
+      tratamiento: usuario?.tratamiento,
     };
   }
 

@@ -69,6 +69,164 @@
   }
 }
 
+
+/* ============ TELÓN DEL TEATRO (entrada antes de iniciar sesión) ============
+   Dos cortinas de terciopelo rosado + una cenefa arriba con encaje.
+   Los pliegues se dibujan con un degradado repetido (claro-oscuro-claro). */
+.telon {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+}
+.telon-cortina {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 51%;
+  pointer-events: auto;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.18), transparent 25%, rgba(120, 20, 60, 0.18) 100%),
+    repeating-linear-gradient(90deg, #e0457f 0, #ff6b9d 2.2%, #ffb3cb 3.6%, #ff6b9d 5.2%, #d8346f 7.5%);
+  box-shadow: inset 0 0 40px rgba(110, 10, 50, 0.35);
+  transition: transform 1.8s cubic-bezier(0.65, 0, 0.25, 1), filter 1.8s;
+  animation: telon-respira 4s ease-in-out infinite;
+}
+.telon-cortina::after {
+  /* borde de abajo ondulado, como tela que toca el piso */
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -10px;
+  height: 20px;
+  background: radial-gradient(circle at 50% 0, transparent 9px, #d8346f 10px) 0 0 / 22px 20px repeat-x;
+  opacity: 0.6;
+}
+.telon-izq {
+  left: 0;
+  transform-origin: left center;
+}
+.telon-der {
+  right: 0;
+  transform-origin: right center;
+}
+/* abierto: la tela se recoge hacia los costados (se achica y se corre) */
+.telon-abierto .telon-izq {
+  transform: translateX(-4%) scaleX(0.14);
+  animation: none;
+}
+.telon-abierto .telon-der {
+  transform: translateX(4%) scaleX(0.14);
+  animation: none;
+}
+.telon-abierto .telon-cortina {
+  pointer-events: none;
+  filter: brightness(1.05);
+}
+/* cenefa: banda de arriba con festón y encaje blanco */
+.telon-cenefa {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: clamp(56px, 11vh, 110px);
+  pointer-events: none;
+  background:
+    repeating-linear-gradient(90deg, #d8346f 0, #ff6b9d 3%, #ff8fb1 5%, #d8346f 8%);
+  box-shadow: 0 6px 18px rgba(110, 10, 50, 0.3);
+  -webkit-mask: radial-gradient(circle at 50% 100%, transparent 26px, #000 27px) 0 0 / 60px 100% repeat-x;
+  mask: radial-gradient(circle at 50% 100%, transparent 26px, #000 27px) 0 0 / 60px 100% repeat-x;
+  z-index: 2;
+}
+.telon-encaje {
+  position: absolute;
+  top: calc(clamp(56px, 11vh, 110px) - 30px);
+  left: 0;
+  right: 0;
+  height: 12px;
+  pointer-events: none;
+  background: radial-gradient(circle, #fff 3px, transparent 4px) 0 0 / 14px 12px repeat-x;
+  opacity: 0.9;
+  z-index: 3;
+}
+/* botón del centro: corazón brillante que invita a tocar */
+/* capa que centra la invitación (no bloquea clics; solo el botón los recibe) */
+.telon-centro {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  pointer-events: none;
+  z-index: 4;
+  transition: opacity 0.6s, transform 0.6s;
+}
+.telon-invitacion {
+  pointer-events: auto;
+}
+.telon-abierto .telon-centro {
+  opacity: 0;
+  transform: scale(1.4);
+}
+.telon-abierto .telon-invitacion {
+  pointer-events: none;
+}
+.chispa {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  background: #fff;
+  clip-path: polygon(50% 0, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0 50%, 38% 38%);
+  animation: chispa 1.8s ease-in-out infinite;
+}
+@keyframes chispa {
+  0%, 100% { opacity: 0; transform: scale(0.3) rotate(0deg); }
+  50% { opacity: 1; transform: scale(1.2) rotate(90deg); }
+}
+@keyframes telon-respira {
+  0%, 100% { transform: skewX(0deg); }
+  50% { transform: skewX(0.6deg); }
+}
+.telon-der { animation-direction: reverse; }
+@keyframes flotar {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+.flotar {
+  animation: flotar 3.2s ease-in-out infinite;
+}
+/* marco del nombre de la tienda en el menú: doble borde de encaje con puntitos */
+.marco-nombre {
+  position: relative;
+  padding: 0.6rem 1.1rem;
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  border-radius: 1.25rem;
+  box-shadow: 0 0 0 4px rgba(255, 255, 255, 0.35), 0 6px 16px rgba(214, 51, 132, 0.25);
+  text-shadow: 0 2px 0 #d63384, 0 0 12px rgba(255, 255, 255, 0.6);
+  letter-spacing: 0.02em;
+}
+.marco-nombre::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border: 1.5px dashed rgba(255, 255, 255, 0.8);
+  border-radius: 0.9rem;
+  pointer-events: none;
+}
+.marco-nombre::after {
+  /* moño (forma de corbatín) arriba al centro */
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  width: 34px;
+  height: 18px;
+  transform: translateX(-50%);
+  background: #fff;
+  clip-path: polygon(0 0, 42% 38%, 58% 38%, 100% 0, 100% 100%, 58% 62%, 42% 62%, 0 100%);
+  filter: drop-shadow(0 1px 1px rgba(214, 51, 132, 0.6));
+}
+
 /* acá apago las animaciones si la persona pidió "menos movimiento" en su dispositivo */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

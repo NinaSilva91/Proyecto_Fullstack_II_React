@@ -10,6 +10,8 @@ import Photo from "../atoms/Photo";
 interface SubirImagenProps {
   valor: string; // ruta actual (ej: "/imgs/shikku.webp" o "/api/imagenes/productos/x.jpg")
   onCambio: (ruta: string) => void;
+  carpeta?: "productos" | "perfiles"; // "perfiles" = foto de perfil (cualquier persona con sesión)
+  etiqueta?: string;
 }
 
 const leerComoDataUrl = (archivo: File): Promise<string> =>
@@ -20,7 +22,8 @@ const leerComoDataUrl = (archivo: File): Promise<string> =>
     lector.readAsDataURL(archivo);
   });
 
-const SubirImagen = ({ valor, onCambio }: SubirImagenProps) => {
+const SubirImagen = ({ valor, onCambio, carpeta = "productos", etiqueta = "Foto del producto" }: SubirImagenProps) => {
+  const redonda = carpeta === "perfiles";
   const id = useId();
   const [subiendo, setSubiendo] = useState(false);
   const [error, setError] = useState("");
@@ -33,7 +36,7 @@ const SubirImagen = ({ valor, onCambio }: SubirImagenProps) => {
     setSubiendo(true);
     try {
       if (entorno.apiUrl) {
-        onCambio(await subirImagen(archivo));
+        onCambio(await subirImagen(archivo, carpeta));
       } else {
         if (!TIPOS_FOTO.includes(archivo.type)) throw new Error("Solo se aceptan fotos JPG, PNG, WEBP o GIF.");
         if (archivo.size > LIMITE_FOTO_MB * 1024 * 1024) throw new Error(`La foto no puede pesar más de ${LIMITE_FOTO_MB} MB.`);
@@ -48,12 +51,12 @@ const SubirImagen = ({ valor, onCambio }: SubirImagenProps) => {
 
   return (
     <div className="mb-4">
-      <span className="mb-1 block text-sm font-bold">Foto del producto</span>
+      <span className="mb-1 block text-sm font-bold">{etiqueta}</span>
       <div className="flex items-center gap-4">
         {valor ? (
-          <Photo src={valor} alt="Vista previa de la foto" className="h-24 w-24 rounded-2xl border-2 border-rosa-200" />
+          <Photo src={valor} alt="Vista previa de la foto" className={`h-24 w-24 border-2 border-rosa-200 ${redonda ? "rounded-full" : "rounded-2xl"}`} />
         ) : (
-          <div className="grid h-24 w-24 place-content-center rounded-2xl border-2 border-dashed border-rosa-300 text-xs text-ciruela">Sin foto</div>
+          <div className={`grid h-24 w-24 place-content-center ${redonda ? "rounded-full" : "rounded-2xl"} border-2 border-dashed border-rosa-300 text-xs text-ciruela`}>Sin foto</div>
         )}
         <div>
           <label htmlFor={id} className={`boton inline-block cursor-pointer ${subiendo ? "opacity-60" : ""}`}>
@@ -66,7 +69,7 @@ const SubirImagen = ({ valor, onCambio }: SubirImagenProps) => {
             className="sr-only"
             disabled={subiendo}
             onChange={(e) => void elegir(e)}
-            aria-label="Elegir foto del producto"
+            aria-label={redonda ? "Elegir foto de perfil" : "Elegir foto del producto"}
           />
           <p className="mt-1 text-xs text-ciruela">JPG, PNG, WEBP o GIF · máximo {LIMITE_FOTO_MB} MB</p>
         </div>

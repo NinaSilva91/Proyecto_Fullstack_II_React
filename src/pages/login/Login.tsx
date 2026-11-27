@@ -15,6 +15,7 @@ import { entorno } from "../../config/entorno";
 import { iniciarSesion } from "../../utils/auth";
 import { guardarSesion, leerYBorrarCuentaCreada, leerYBorrarDestinoTrasLogin, type Sesion } from "../../utils/storage";
 import { rolDesdeRoles } from "../../utils/roles";
+import { normalizarTratamiento, saludoMaid } from "../../utils/tratamiento";
 import { hayErrores, validarCorreo, validarPassword } from "../../utils/validators";
 
 // arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend.
@@ -23,26 +24,28 @@ import { hayErrores, validarCorreo, validarPassword } from "../../utils/validato
 const sesionDesdeApi = async (correo: string): Promise<Sesion> => {
   const usuario = api.getCurrentUser();
   let roles = usuario?.roles ?? [];
-  if (roles.length === 0) {
-    try {
-      roles = (await api.miPerfil()).roles ?? [];
-    } catch {
-      /* si falla, queda como Cliente */
-    }
+  let perfil: Awaited<ReturnType<typeof api.miPerfil>> | null = null;
+  try {
+    // del perfil saco el tratamiento (Ojou-sama, Goshujin-sama...) y la foto
+    perfil = await api.miPerfil();
+    if (roles.length === 0) roles = perfil.roles ?? [];
+  } catch {
+    /* si falla, queda como Cliente y Okyaku-sama */
   }
   return {
-    nombre: usuario?.nombre?.trim() || correo.split("@")[0],
+    nombre: usuario?.nombre?.trim() || perfil?.nombre?.trim() || correo.split("@")[0],
     correo,
     rol: rolDesdeRoles(roles),
+    tratamiento: normalizarTratamiento(perfil?.tratamiento),
+    foto: perfil?.fotoPerfil ?? undefined,
   };
 };
 
-const bienvenida = (rol: Sesion["rol"]): string =>
-  rol === "Admin"
+// en un maid café se recibe con "Okaerinasaimase" (bienvenida/o a casa)
+const bienvenida = (sesion: Sesion): string =>
+  sesion.rol === "Admin"
     ? "¡Bienvenida/o administrador/a!"
-    : rol === "Vendedor"
-      ? "¡Bienvenida/o vendedor/a! Revisa tu panel para publicar productos."
-      : "¡Bienvenida/o a Secret Sweet Maid!";
+    : `Okaerinasaimase, ${saludoMaid(sesion.nombre, sesion.tratamiento)}.`;
 
 const Login = () => {
   // al entrar le aviso al SesionContext quién inició sesión
@@ -83,7 +86,7 @@ const Login = () => {
     onLogin(sesion); // le aviso a App.tsx quién entró
     setMensaje({
       tipo: "exito",
-      texto: bienvenida(sesion.rol),
+      texto: bienvenida(sesion),
     });
     // si venía de una página segura (ej: /cuenta) vuelvo ahí; si no, el vendedor va a su panel y el resto al inicio
     const destino = leerYBorrarDestinoTrasLogin() ?? (sesion.rol === "Vendedor" ? "/vendedor" : "/");

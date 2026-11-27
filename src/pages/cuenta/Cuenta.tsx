@@ -20,6 +20,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import Field from "../../components/molecules/Field";
 import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
 import PageTitle from "../../components/atoms/PageTitle";
+import PerfilMaid from "../../components/organisms/PerfilMaid";
 import api, { type PedidoDetalle, type Perfil } from "../../clients/api";
 import { entorno } from "../../config/entorno";
 import { comunasPorRegion, regiones } from "../../data/regiones";
@@ -268,6 +269,9 @@ const Cuenta = () => {
 
       {!cargando && (
         <>
+          {/* ---------- mi perfil: foto y cómo me saluda la tienda ---------- */}
+          <PerfilMaid perfil={perfil} onGuardado={setPerfil} />
+
           {/* ---------- última compra ---------- */}
           <section className="panel p-6">
             <h3 className="mb-3 text-lg font-extrabold text-rosa-500">Mi última compra</h3>

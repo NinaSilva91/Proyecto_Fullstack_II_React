@@ -15,6 +15,7 @@ import api, { type RegisterCredentials } from "../../clients/api";
 import { comunasPorRegion, regiones } from "../../data/regiones";
 import { formatearRun, validarRun } from "../../utils/run";
 import { anotarCuentaCreada, registrarUsuario } from "../../utils/storage";
+import { normalizarTratamiento, OPCIONES_TRATAMIENTO } from "../../utils/tratamiento";
 import {
   hayErrores, validarApellidos, validarCorreo, validarDireccion, validarNacimiento, validarNombre,
   validarPassword, validarSeleccion,
@@ -22,7 +23,7 @@ import {
 
 const vacio = {
   run: "", nombre: "", apellidos: "", correo: "", clave: "", confirmarClave: "", fechaNacimiento: "",
-  tipoUsuario: "", region: "", comuna: "", direccion: "",
+  tipoUsuario: "", tratamiento: "", region: "", comuna: "", direccion: "",
 };
 
 const tiposUsuario = [
@@ -74,6 +75,7 @@ const Register = () => {
       confirmarClave: datos.confirmarClave === datos.clave ? "" : "Las contraseñas no coinciden.",
       fechaNacimiento: validarNacimiento(datos.fechaNacimiento),
       tipoUsuario: validarSeleccion(datos.tipoUsuario, "Selecciona un tipo de usuario."),
+      tratamiento: validarSeleccion(datos.tratamiento, "Elige cómo quieres que te llamemos."),
       region: validarSeleccion(datos.region, "Selecciona una región."),
       comuna: validarSeleccion(datos.comuna, "Selecciona una comuna."),
       direccion: validarDireccion(datos.direccion),
@@ -91,7 +93,8 @@ const Register = () => {
       const problema = registrarUsuario({
         run: datos.run, nombre: datos.nombre.trim(), apellidos: datos.apellidos.trim(),
         correo: datos.correo.trim(), fechaNacimiento: datos.fechaNacimiento,
-        tipoUsuario: datos.tipoUsuario, region: datos.region, comuna: datos.comuna,
+        tipoUsuario: datos.tipoUsuario, tratamiento: normalizarTratamiento(datos.tratamiento),
+        region: datos.region, comuna: datos.comuna,
         direccion: datos.direccion.trim(),
       });
       if (problema) {
@@ -116,6 +119,7 @@ const Register = () => {
         apellidos: datos.apellidos.trim(),
         fechaNacimiento: datos.fechaNacimiento,
         tipoUsuario: datos.tipoUsuario.trim(),
+        tratamiento: normalizarTratamiento(datos.tratamiento),
         region: datos.region.trim(),
         comuna: datos.comuna.trim(),
         direccion: datos.direccion.trim(),
@@ -237,6 +241,12 @@ const Register = () => {
           <Field id="registro-fecha" label="Fecha de nacimiento" type="date" value={datos.fechaNacimiento} onChange={cambiar("fechaNacimiento")} error={errores.fechaNacimiento} autoComplete="bday" />
           <Field id="registro-tipo" label="Tipo de usuario" value={datos.tipoUsuario} onChange={cambiar("tipoUsuario")} error={errores.tipoUsuario} opciones={tiposUsuario} />
         </div>
+        <Field
+          id="registro-tratamiento" label="¿Cómo quieres que te llamemos?" value={datos.tratamiento}
+          onChange={cambiar("tratamiento")} error={errores.tratamiento} opciones={OPCIONES_TRATAMIENTO}
+          textoOpcionVacia="Elige tu trato de maid café"
+          ayuda="Así te saludaremos al entrar, por ejemplo: Ojou-sama Carla."
+        />
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field id="registro-region" label="Región" value={datos.region} onChange={cambiarRegion} error={errores.region} opciones={regiones} textoOpcionVacia="Selecciona una región" />
           {/* las comunas dependen de la región: si no elegí región, la lista queda vacía y apagada */}

@@ -37,6 +37,7 @@ export interface RegistroRequest extends LoginRequest {
   region?: string;
   comuna?: string;
   direccion?: string;
+  tratamiento?: string; // OJOU, GOSHUJIN u OKYAKU
 }
 
 export interface UsuarioResponse {
@@ -81,6 +82,14 @@ export interface PerfilResponse {
   region?: string | null;
   comuna?: string | null;
   direccion?: string | null;
+  tratamiento?: string | null;
+  fotoPerfil?: string | null;
+}
+
+// PATCH /usuarios/perfil (los dos son opcionales; fotoPerfil "" quita la foto)
+export interface ActualizarPerfilRequest {
+  tratamiento?: string;
+  fotoPerfil?: string;
 }
 
 export interface ActualizarDireccionRequest {

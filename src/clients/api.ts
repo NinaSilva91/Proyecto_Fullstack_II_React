@@ -24,6 +24,7 @@ import type {
   NuevaContrasenaRequest,
   PedidoDetalleResponse,
   PerfilResponse,
+  ActualizarPerfilRequest,
   RegistroRequest,
   SolicitarCambioCorreoRequest,
   UsuarioResponse,
@@ -98,6 +99,9 @@ const api = {
 
   // ---------- mi cuenta ----------
   miPerfil: () => http.get<PerfilResponse>("/usuarios/mi"),
+
+  actualizarPerfil: (datos: ActualizarPerfilRequest) =>
+    http.patch<PerfilResponse, ActualizarPerfilRequest>("/usuarios/perfil", datos),
 
   actualizarDireccion: (datos: ActualizarDireccionRequest) =>
     http.patch<PerfilResponse, ActualizarDireccionRequest>("/usuarios/direccion", datos),

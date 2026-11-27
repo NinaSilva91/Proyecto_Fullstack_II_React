@@ -2,6 +2,7 @@
 // el carrito, los usuarios registrados y la sesión.
 // Uso try/catch en todo para que la tienda no se caiga si el navegador bloquea el almacenamiento.
 import type { ItemCarrito } from "./carrito";
+import type { Tratamiento } from "./tratamiento";
 
 // dejé la misma clave del carrito que usaba antes, así no se pierde lo que ya estaba guardado
 const CLAVE_CARRITO = "ssm_carrito";
@@ -20,6 +21,7 @@ export interface Usuario {
   region: string;
   comuna: string;
   direccion: string;
+  tratamiento?: Tratamiento;
 }
 
 // los 3 roles de la tienda (en Cognito son los grupos Admin, VENDEDOR y CLIENTE)
@@ -30,6 +32,8 @@ export interface Sesion {
   nombre: string;
   correo: string;
   rol: Rol;
+  tratamiento?: Tratamiento; // cómo la saluda la tienda (Ojou-sama, Goshujin-sama u Okyaku-sama)
+  foto?: string; // foto de perfil
 }
 
 const leer = <T,>(clave: string, porDefecto: T): T => {

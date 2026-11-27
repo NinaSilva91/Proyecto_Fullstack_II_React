@@ -8,7 +8,9 @@ import { useCarrito } from "../../hooks/useCarrito";
 import { useSesionContext } from "../../hooks/useSesionContext";
 import { etiquetaRol } from "../../utils/roles";
 import type { Rol } from "../../utils/storage";
+import { saludoMaid } from "../../utils/tratamiento";
 import Insignia from "../atoms/Insignia";
+import Photo from "../atoms/Photo";
 
 // opciones extra según el ROL (cliente, vendedor o admin)
 const enlacesPorRol: Record<Rol, { href: string; texto: string }[]> = {
@@ -66,7 +68,7 @@ const Menu = () => {
     <header className="sticky top-0 z-40 bg-rosa-300 text-white shadow-lg shadow-rosa-300/40 lg:col-span-3 lg:h-screen lg:self-start lg:overflow-y-auto lg:rounded-r-3xl xl:col-span-2">
       {/* fila de arriba: el logo y el botón ☰ (el botón solo aparece en celular) */}
       <div className="flex items-center justify-between px-4 py-3 lg:flex-col lg:gap-2 lg:px-5 lg:pt-8 lg:pb-4">
-        <Link href={sesion ? "/" : "/login"} onClick={cerrar} className="text-lg font-extrabold leading-tight text-white lg:text-center lg:text-xl">
+        <Link href={sesion ? "/" : "/login"} onClick={cerrar} className="marco-nombre bg-white/15 text-lg font-extrabold leading-tight text-white lg:mt-2 lg:text-center lg:text-xl">
           Secret Sweet Maid
         </Link>
         <button
@@ -101,8 +103,22 @@ const Menu = () => {
         {/* acá cambia según haya sesión iniciada o no */}
         {sesion ? (
           <div className="text-center">
-            <p className="text-sm font-bold">Hola, {sesion.nombre}</p>
-            <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
+            {sesion.foto && (
+              <Photo src={sesion.foto} alt="Mi foto de perfil" className="mx-auto mb-2 h-16 w-16 rounded-full border-4 border-white object-cover shadow" />
+            )}
+            {/* saludo de maid café: "Ojou-sama Carla", "Goshujin-sama Diego" u "Okyaku-sama Alex" */}
+            {sesion.rol === "Admin" ? (
+              <p className="text-sm font-bold">Hola, {sesion.nombre}</p>
+            ) : (
+              <p className="text-sm font-semibold">
+                Okaerinasaimase,
+                <span className="block whitespace-nowrap text-base font-extrabold">{saludoMaid(sesion.nombre, sesion.tratamiento)}</span>
+              </p>
+            )}
+            {sesion.rol !== "Cliente" && (
+              <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
+            )}
+            {sesion.rol === "Cliente" && <div className="mb-3" />}
             {/* opciones según el rol: cliente (sus pedidos), dueña (dashboard/productos/pedidos), admin */}
             <ul className="mb-3 flex flex-col gap-1.5 text-left">
               {enlacesPorRol[sesion.rol].map((e) => (

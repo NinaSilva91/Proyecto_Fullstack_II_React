@@ -31,6 +31,9 @@ beforeEach(() => {
     "GET /api/pedidos/mios": { body: { success: true, data: [pedido, { ...pedido, id: 8, estado: "PAGADO", metodoPago: "CREDITO", referenciaPago: "Crédito **** 4242" }] } },
     "GET /api/productos": { body: { success: true, data: [producto] } },
     "GET /api/health": { body: { success: true } },
+    "POST /api/auth/registro": { status: 201, body: { success: true, data: { id: "u2", email: "carla@gmail.com", nombre: "Carla Pérez", roles: ["CLIENTE"], requiereVerificacion: true } } },
+    "GET /api/usuarios/mi": { body: { success: true, data: { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["CLIENTE"], tratamiento: "OKYAKU" } } },
+    "PATCH /api/usuarios/perfil": { body: { success: true, data: { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["CLIENTE"], tratamiento: "OJOU" } } },
     "POST /api/pedidos/7/pagar": { body: { success: true, data: { ...pedido, estado: "PAGADO", metodoPago: "DEBITO", referenciaPago: "Débito **** 4242" } } },
     "POST /api/productos": { status: 201, body: { success: true, data: producto } },
     "POST /api/imagenes": { status: 201, body: { success: true, data: { ruta: "/api/imagenes/productos/nueva.png" } } },
@@ -108,6 +111,44 @@ describe("panel de vendedor", () => {
     renderConProviders(app, { ruta: "/vendedor/ventas" });
     expect(await screen.findByText("ana@gmail.com")).toBeInTheDocument();
     expect(screen.getByText("2 × Llavero Nina")).toBeInTheDocument();
+  });
+});
+
+describe("mi perfil de maid café", () => {
+  it("el registro envía el trato elegido (Ojou-sama)", async () => {
+    localStorage.clear();
+    renderConProviders(app, { ruta: "/register" });
+    await userEvent.type(screen.getByLabelText("RUN"), "123456785");
+    await userEvent.type(screen.getByLabelText("Nombre"), "Carla");
+    await userEvent.type(screen.getByLabelText("Apellidos"), "Pérez");
+    await userEvent.type(screen.getByLabelText("Correo electrónico"), "carla@gmail.com");
+    await userEvent.type(screen.getByLabelText("Contraseña"), "Clave1234#");
+    await userEvent.type(screen.getByLabelText("Confirmar contraseña"), "Clave1234#");
+    await userEvent.type(screen.getByLabelText("Fecha de nacimiento"), "2000-05-10");
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de usuario"), "cliente");
+    await userEvent.selectOptions(screen.getByLabelText("¿Cómo quieres que te llamemos?"), "OJOU");
+    await userEvent.selectOptions(screen.getByLabelText("Región"), "metropolitana");
+    await userEvent.selectOptions(screen.getByLabelText("Comuna"), screen.getByLabelText("Comuna").querySelectorAll("option")[1] as HTMLOptionElement);
+    await userEvent.type(screen.getByLabelText("Dirección"), "Calle Rosa 123");
+    await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    const registro = await vi.waitFor(() => {
+      const l = llamadas.find((x) => x.url.endsWith("/auth/registro"));
+      if (!l) throw new Error("sin registro");
+      return l;
+    });
+    expect(JSON.parse(String(registro.init?.body))).toMatchObject({ tratamiento: "OJOU", roles: ["CLIENTE"] });
+  });
+
+  it("elige Ojou-sama y el menú la saluda así", async () => {
+    conSesion("Cliente");
+    renderConProviders(app, { ruta: "/cuenta" });
+    expect(await screen.findByText("Mi perfil")).toBeInTheDocument();
+    expect(screen.getByRole("banner")).toHaveTextContent("Okyaku-sama Nina");
+    await userEvent.selectOptions(screen.getByLabelText("¿Cómo quieres que te llamemos?"), "OJOU");
+    await userEvent.click(screen.getByRole("button", { name: "Guardar perfil" }));
+    await vi.waitFor(() => expect(screen.getByRole("banner")).toHaveTextContent("Ojou-sama Nina"));
+    const patch = llamadas.find((l) => l.init?.method === "PATCH");
+    expect(JSON.parse(String(patch?.init?.body))).toEqual({ tratamiento: "OJOU", fotoPerfil: "" });
   });
 });
 

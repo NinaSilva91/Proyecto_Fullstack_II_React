@@ -16,7 +16,8 @@ export const listarMisProductos = () =>
 export const LIMITE_FOTO_MB = 3;
 export const TIPOS_FOTO = ["image/jpeg", "image/png", "image/webp", "image/gif"];
 
-export const subirImagen = async (archivo: File): Promise<string> => {
+// carpeta "productos" (solo la dueña) o "perfiles" (cualquier persona con sesión)
+export const subirImagen = async (archivo: File, carpeta: "productos" | "perfiles" = "productos"): Promise<string> => {
   if (!TIPOS_FOTO.includes(archivo.type)) {
     throw new Error("Solo se aceptan fotos JPG, PNG, WEBP o GIF.");
   }
@@ -25,7 +26,7 @@ export const subirImagen = async (archivo: File): Promise<string> => {
   }
   const datos = new FormData();
   datos.append("archivo", archivo);
-  const respuesta = await subirArchivo<ImagenSubidaResponse>("/imagenes", datos, {
+  const respuesta = await subirArchivo<ImagenSubidaResponse>(carpeta === "perfiles" ? "/imagenes?carpeta=perfiles" : "/imagenes", datos, {
     mensajeError: "No pudimos subir la foto.",
   });
   return respuesta.ruta;
