@@ -43,7 +43,7 @@ const privada = (Pagina: () => React.JSX.Element) => () => (
 
 const soloVendedor = (Pagina: () => React.JSX.Element) => () => (
   <RutaProtegida>
-    <RequiereRol roles={["Vendedor", "Admin"]} titulo="Zona de vendedores">
+    <RequiereRol roles={["Vendedor", "Admin"]} titulo="Zona de la dueña de la tienda">
       <Pagina />
     </RequiereRol>
   </RutaProtegida>
@@ -87,7 +87,7 @@ export const Rutas = () => (
     <Route path="/mis-pedidos" component={MisPedidosSegura} />
     <Route path="/checkout/:id" component={CheckoutSegura} />
 
-    {/* vendedor (y la admin): su panel, sus productos y sus ventas */}
+    {/* dueña de la tienda (y la admin): dashboard, productos y pedidos */}
     <Route path="/vendedor" component={VendedorPanelSegura} />
     <Route path="/vendedor/productos" component={VendedorProductosSegura} />
     <Route path="/vendedor/ventas" component={VendedorVentasSegura} />

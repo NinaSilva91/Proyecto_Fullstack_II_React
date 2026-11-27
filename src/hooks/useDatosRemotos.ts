@@ -1,5 +1,5 @@
 // hooks/useDatosRemotos.ts: carga datos del backend una vez (con estado de carga y error).
-// Lo usan "Mis pedidos", "Mis ventas" y el panel del vendedor para no repetir el mismo useEffect.
+// Lo usan "Mis pedidos", los pedidos de la tienda y el dashboard para no repetir el mismo useEffect.
 import { useCallback, useEffect, useState } from "react";
 import { entorno } from "../config/entorno";
 

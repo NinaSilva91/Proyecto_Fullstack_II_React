@@ -58,10 +58,19 @@ describe("panel de vendedor", () => {
     expect(screen.getAllByText("$5.000").length).toBeGreaterThan(0);
   });
 
+  it("la predicción cambia al elegir un producto con poco stock", async () => {
+    conSesion("Vendedor");
+    renderConProviders(app, { ruta: "/vendedor" });
+    await screen.findByText("quedan 2");
+    await userEvent.selectOptions(screen.getByLabelText("Producto"), "V1");
+    expect(screen.getByText(/alcanza para/)).toHaveTextContent("menos de un día");
+    expect(screen.getByText(/Productos más vendidos|Más vendidos/)).toBeInTheDocument();
+  });
+
   it("un cliente no puede entrar al panel", () => {
     conSesion("Cliente");
     renderConProviders(app, { ruta: "/vendedor/productos" });
-    expect(screen.getByText("Zona de vendedores")).toBeInTheDocument();
+    expect(screen.getByText("Zona de la dueña de la tienda")).toBeInTheDocument();
   });
 
   it("mis productos: lista, valida y publica con foto subida", async () => {
@@ -69,7 +78,7 @@ describe("panel de vendedor", () => {
     renderConProviders(app, { ruta: "/vendedor/productos" });
     expect(await screen.findByText("Llavero Nina")).toBeInTheDocument();
 
-    await userEvent.click(screen.getByRole("button", { name: "Publicar producto" }));
+    await userEvent.click(screen.getByRole("button", { name: "Agregar producto" }));
     expect(screen.getByText("El nombre del producto es obligatorio.")).toBeInTheDocument();
 
     const foto = new File(["x"], "foto.png", { type: "image/png" });
@@ -79,7 +88,7 @@ describe("panel de vendedor", () => {
     await userEvent.type(screen.getByLabelText("Precio (pesos)"), "4990");
     await userEvent.type(screen.getByLabelText("Stock (unidades)"), "5");
     await userEvent.type(screen.getByLabelText("Descripción"), "Taza rosada");
-    await userEvent.click(screen.getByRole("button", { name: "Publicar producto" }));
+    await userEvent.click(screen.getByRole("button", { name: "Agregar producto" }));
     expect(await screen.findByText(/publicado en la tienda/)).toBeInTheDocument();
     const post = llamadas.find((l) => l.init?.method === "POST" && l.url.endsWith("/productos"));
     expect(JSON.parse(String(post?.init?.body))).toMatchObject({ nombre: "Taza Maid", imagen: "/api/imagenes/productos/nueva.png", destacado: false });

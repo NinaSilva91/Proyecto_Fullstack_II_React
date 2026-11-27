@@ -53,7 +53,7 @@ const SubirImagen = ({ valor, onCambio }: SubirImagenProps) => {
         {valor ? (
           <Photo src={valor} alt="Vista previa de la foto" className="h-24 w-24 rounded-2xl border-2 border-rosa-200" />
         ) : (
-          <div className="grid h-24 w-24 place-content-center rounded-2xl border-2 border-dashed border-rosa-300 text-3xl">📷</div>
+          <div className="grid h-24 w-24 place-content-center rounded-2xl border-2 border-dashed border-rosa-300 text-xs text-ciruela">Sin foto</div>
         )}
         <div>
           <label htmlFor={id} className={`boton inline-block cursor-pointer ${subiendo ? "opacity-60" : ""}`}>

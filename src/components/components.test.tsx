@@ -87,17 +87,19 @@ describe("organismo Menu", () => {
     expect(screen.queryByRole("link", { name: "Nuestra Merch" })).toBeNull();
   });
 
-  it("cliente ve sus pedidos y vendedor ve su panel", () => {
+  it("cliente ve sus pedidos y la dueña ve su dashboard", () => {
     conSesion("Cliente");
     const { unmount } = renderConProviders(<Menu />);
-    expect(screen.getByRole("link", { name: /Mis pedidos/ })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: /Mis productos/ })).toBeNull();
+    expect(screen.getByRole("link", { name: "Mis pedidos" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
     unmount();
     conSesion("Vendedor");
     renderConProviders(<Menu />);
-    expect(screen.getByRole("link", { name: /Mis productos/ })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /Mis ventas/ })).toBeInTheDocument();
-    expect(screen.getByText("Vendedor/a")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Productos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mis pedidos" })).toBeNull();
+    expect(screen.getByText("Dueño/a de la tienda")).toBeInTheDocument();
   });
 
   it("con sesión Admin muestra los mantenedores y permite cerrar sesión", async () => {

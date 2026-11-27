@@ -10,6 +10,6 @@ export const rolDesdeRoles = (roles: readonly string[] | null | undefined): Rol 
 };
 
 export const etiquetaRol = (rol: Rol): string =>
-  rol === "Admin" ? "Administrador/a" : rol === "Vendedor" ? "Vendedor/a" : "Cliente";
+  rol === "Admin" ? "Administrador/a" : rol === "Vendedor" ? "Dueño/a de la tienda" : "Cliente";
 
 export const puedeVender = (rol: Rol | undefined): boolean => rol === "Admin" || rol === "Vendedor";

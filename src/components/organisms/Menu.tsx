@@ -13,20 +13,21 @@ import Insignia from "../atoms/Insignia";
 // opciones extra según el ROL (cliente, vendedor o admin)
 const enlacesPorRol: Record<Rol, { href: string; texto: string }[]> = {
   Cliente: [
-    { href: "/mis-pedidos", texto: "🧾 Mis pedidos" },
-    { href: "/cuenta", texto: "👤 Mi cuenta" },
+    { href: "/mis-pedidos", texto: "Mis pedidos" },
+    { href: "/cuenta", texto: "Mi cuenta" },
   ],
+  // el rol "Vendedor" es la DUEÑA de la tienda: administra el catálogo y ve todos los pedidos
   Vendedor: [
-    { href: "/vendedor", texto: "📊 Mi panel" },
-    { href: "/vendedor/productos", texto: "🛍️ Mis productos" },
-    { href: "/vendedor/ventas", texto: "💰 Mis ventas" },
-    { href: "/mis-pedidos", texto: "🧾 Mis compras" },
-    { href: "/cuenta", texto: "👤 Mi cuenta" },
+    { href: "/vendedor", texto: "Dashboard" },
+    { href: "/vendedor/productos", texto: "Productos" },
+    { href: "/vendedor/ventas", texto: "Pedidos" },
+    { href: "/cuenta", texto: "Mi cuenta" },
   ],
   Admin: [
-    { href: "/admin", texto: "🛠️ Mantenedores" },
-    { href: "/vendedor/ventas", texto: "💰 Todas las ventas" },
-    { href: "/cuenta", texto: "👤 Mi cuenta" },
+    { href: "/vendedor", texto: "Dashboard" },
+    { href: "/admin", texto: "Mantenedores" },
+    { href: "/vendedor/ventas", texto: "Pedidos" },
+    { href: "/cuenta", texto: "Mi cuenta" },
   ],
 };
 
@@ -102,7 +103,7 @@ const Menu = () => {
           <div className="text-center">
             <p className="text-sm font-bold">Hola, {sesion.nombre}</p>
             <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
-            {/* opciones según el rol: cliente (pedidos), vendedor (panel/productos/ventas), admin (mantenedores) */}
+            {/* opciones según el rol: cliente (sus pedidos), dueña (dashboard/productos/pedidos), admin */}
             <ul className="mb-3 flex flex-col gap-1.5 text-left">
               {enlacesPorRol[sesion.rol].map((e) => (
                 <li key={e.href}>
@@ -126,7 +127,7 @@ const Menu = () => {
         ) : (
           <ul className="flex flex-col gap-1.5">
             <li className="mb-2 px-2 text-center text-sm font-semibold">
-              Inicia sesión para ver la tienda, las maids y la merch 💖
+              Inicia sesión para ver la tienda, las maids y la merch.
             </li>
             <li>
               <Link href="/login" onClick={cerrar} className={claseLink("/login")}>

@@ -9,7 +9,7 @@ import type { Rol } from "../../utils/storage";
 
 interface RequiereRolProps {
   roles: Rol[];
-  titulo?: string; // ej: "Zona de vendedores"
+  titulo?: string; // ej: "Zona de la dueña de la tienda"
   children: ReactNode;
 }
 

@@ -1,13 +1,12 @@
 // ORGANISMO GestionProductos.tsx: tabla + formulario para crear, editar y borrar productos.
 // Lo usan DOS páginas con distinto "modo":
 //  - modo "admin"    (/admin/productos)    → ve y administra TODO el catálogo, puede marcar destacados
-//  - modo "vendedor" (/vendedor/productos) → ve y administra SOLO sus productos (el backend lo controla)
+//  - modo "vendedor" (/vendedor/productos) → la DUEÑA de la tienda: todo el catálogo, con código automático
 // La foto se sube con la molécula SubirImagen (S3 vía backend).
 import { useCallback, useEffect, useState } from "react";
 import { crearProducto, actualizarProducto, eliminarProducto, type ProductoAdmin } from "../../clients/admin";
 import { ApiError } from "../../clients/api";
 import { listarProductos } from "../../clients/productos";
-import { listarMisProductos } from "../../clients/vendedor";
 import type { ProductoResponse } from "../../clients/types";
 import { entorno } from "../../config/entorno";
 import { categorias } from "../../data/productos";
@@ -48,12 +47,12 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
 
   const recargar = useCallback(async () => {
     try {
-      setProductos(esAdmin ? await listarProductos() : await listarMisProductos());
+      setProductos(await listarProductos());
       setError("");
     } catch (problema) {
       setError(problema instanceof Error ? problema.message : "No pudimos cargar los productos.");
     }
-  }, [esAdmin]);
+  }, []);
 
   useEffect(() => {
     let vivo = true;
@@ -95,14 +94,14 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
       const cuerpo: ProductoAdmin = {
         ...form,
         codigo: form.codigo.trim() || codigoAutomatico(),
-        destacado: esAdmin ? form.destacado : false,
+        destacado: form.destacado,
       };
       if (modoEdicion) {
         await actualizarProducto(cuerpo.codigo, cuerpo);
         setAviso(`Producto "${cuerpo.nombre}" actualizado.`);
       } else {
         await crearProducto(cuerpo);
-        setAviso(`Producto "${cuerpo.nombre}" publicado en la tienda. 🎉`);
+        setAviso(`Producto "${cuerpo.nombre}" publicado en la tienda.`);
       }
       limpiar();
       await recargar();
@@ -157,8 +156,7 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
               <th className="px-3 py-2">Categoría</th>
               <th className="px-3 py-2">Precio</th>
               <th className="px-3 py-2">Stock</th>
-              {esAdmin && <th className="px-3 py-2">Vendedor</th>}
-              <th className="px-3 py-2 text-right">Acciones</th>
+                            <th className="px-3 py-2 text-right">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -172,7 +170,7 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
             {!cargando && productos.length === 0 && (
               <tr>
                 <td colSpan={8} className="px-3 py-4 text-center text-ciruela">
-                  {esAdmin ? "No hay productos todavía." : "Aún no publicas productos. Usa el formulario de abajo para crear el primero ✨"}
+                  No hay productos todavía. Usa el formulario de abajo para crear el primero.
                 </td>
               </tr>
             )}
@@ -189,10 +187,9 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
                   <td className="px-3 py-2 capitalize">{p.categoria}</td>
                   <td className="px-3 py-2">{formatearPrecio(p.precio)}</td>
                   <td className="px-3 py-2">
-                    {p.stock <= (p.stockCritico ?? -1) ? <span className="font-bold text-rose-700">{p.stock} ⚠️</span> : p.stock}
+                    {p.stock <= (p.stockCritico ?? -1) ? <span className="font-bold text-rose-700">{p.stock} (bajo)</span> : p.stock}
                   </td>
-                  {esAdmin && <td className="px-3 py-2 text-xs">{p.vendedorNombre ?? "Tienda"}</td>}
-                  <td className="whitespace-nowrap px-3 py-2 text-right">
+                                    <td className="whitespace-nowrap px-3 py-2 text-right">
                     <button type="button" className="boton-suave mr-2 px-3 py-1 text-xs" onClick={() => editar(p)}>
                       Editar
                     </button>
@@ -209,7 +206,7 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
       <div className="panel max-w-3xl">
         <div className="mb-4 flex items-center justify-between">
           <h3 className="text-lg font-extrabold">
-            {modoEdicion ? `✏️ Editando "${form.nombre}" (${form.codigo})` : "➕ Nuevo producto"}
+            {modoEdicion ? `Editando "${form.nombre}" (${form.codigo})` : "Nuevo producto"}
           </h3>
           {modoEdicion && (
             <button type="button" onClick={limpiar} className="text-sm font-bold text-rosa-500">
@@ -247,13 +244,11 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
         <Field id="gp-descripcion" label="Descripción" value={form.descripcion} maxLength={500} multilinea
           onChange={(v) => campo("descripcion", v)} />
 
-        {esAdmin && (
-          <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm">
-            <input type="checkbox" className="h-5 w-5 accent-rosa-500" checked={form.destacado}
-              onChange={(e) => campo("destacado", e.target.checked)} />
-            Producto destacado (aparece en el inicio)
-          </label>
-        )}
+        <label className="mb-4 flex cursor-pointer items-center gap-2 text-sm">
+          <input type="checkbox" className="h-5 w-5 accent-rosa-500" checked={form.destacado}
+            onChange={(e) => campo("destacado", e.target.checked)} />
+          Producto destacado (aparece en el inicio)
+        </label>
 
         {errorForm && (
           <p role="alert" className="mb-2 text-sm font-semibold text-rose-700">
@@ -263,7 +258,7 @@ const GestionProductos = ({ modo }: GestionProductosProps) => {
 
         <div className="flex gap-3">
           <Boton disabled={guardando} onClick={() => void guardar()}>
-            {guardando ? "Guardando…" : modoEdicion ? "Guardar cambios" : esAdmin ? "Crear producto" : "Publicar producto"}
+            {guardando ? "Guardando…" : modoEdicion ? "Guardar cambios" : esAdmin ? "Crear producto" : "Agregar producto"}
           </Boton>
           <Boton variante="suave" onClick={limpiar}>
             Limpiar
