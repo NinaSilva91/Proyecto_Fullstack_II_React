@@ -86,7 +86,7 @@ flowchart LR
 
 | Pieza | Dato | Notas |
 |---|---|---|
-| Web | https://proyecto-fullstack-ii-react-5rbp.vercel.app | Vercel publica la rama `prueba3-nina` |
+| Web | https://proyecto-fullstack-ii-react-5rbp.vercel.app | Vercel publica la rama `montoya-silva` |
 | `VITE_API_URL` | `https://sryo2aykke.execute-api.us-east-1.amazonaws.com/api` | variable de entorno en Vercel |
 | API Gateway | HTTP API `fs2-api-gateway`, ruta `ANY /api/{proxy+}` | reenvía a `http://<IP elástica>:8080/api/{proxy}` |
 | EC2 | Amazon Linux 2023, t3.small, IP elástica, rol `LabInstanceProfile` | servicio systemd `fs2-api` (Java 21) en el puerto 8080 |
