@@ -63,4 +63,9 @@ public class Producto {
     // nombre del vendedor guardado al publicar (para mostrarlo en la tienda)
     @Column(name = "vendedor_nombre", length = 100)
     private String vendedorNombre;
+
+    // cuándo se agregó al catálogo (los productos sembrados al inicio quedan en null)
+    @org.hibernate.annotations.CreationTimestamp
+    @Column(name = "fecha_creacion", updatable = false)
+    private java.time.Instant fechaCreacion;
 }

@@ -59,7 +59,7 @@ public class PedidoController {
     @GetMapping("/ventas")
     public ResponseEntity<ApiResponse<List<VentaResponse>>> ventas(@AuthenticationPrincipal Jwt jwt) {
         UsuarioActual.Datos quien = usuarioActual.exigirAdminOVendedor(jwt);
-        return ResponseEntity.ok(ApiResponse.ok(pedidoService.ventas(quien.id(), quien.esDueno())));
+        return ResponseEntity.ok(ApiResponse.ok(pedidoService.ventas(quien.id(), quien.esAdmin())));
     }
 
     @GetMapping("/mios")

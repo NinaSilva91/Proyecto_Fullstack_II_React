@@ -58,4 +58,9 @@ public class Usuario {
     // ruta de la foto de perfil guardada en S3 (ej: "/api/imagenes/perfiles/abc.jpg")
     @Column(name = "foto_perfil", length = 255)
     private String fotoPerfil;
+
+    // cuándo se registró (las cuentas antiguas quedan en null)
+    @org.hibernate.annotations.CreationTimestamp
+    @Column(name = "fecha_registro", updatable = false)
+    private java.time.Instant fechaRegistro;
 }

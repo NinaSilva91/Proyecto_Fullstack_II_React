@@ -40,10 +40,7 @@ public class UsuarioActual {
             return roles.contains(VENDEDOR);
         }
 
-        /** Dueño/a de la tienda: el rol VENDEDOR es la dueña del negocio (o la admin). */
-        public boolean esDueno() {
-            return esAdmin() || esVendedor();
-        }
+
     }
 
     public Datos de(Jwt jwt) {
@@ -62,6 +59,15 @@ public class UsuarioActual {
         String email = usuario != null ? usuario.getEmail() : jwt.getClaimAsString("email");
         String nombre = usuario != null ? usuario.getNombre() : null;
         return new Datos(jwt.getSubject(), email, nombre, roles);
+    }
+
+    /** Lanza 403 si la persona no es Admin. */
+    public Datos exigirAdmin(Jwt jwt) {
+        Datos datos = de(jwt);
+        if (!datos.esAdmin()) {
+            throw new BusinessException("PROHIBIDO", "Solo la administración de la plataforma puede ver esto.");
+        }
+        return datos;
     }
 
     /** Lanza 403 si la persona no es Admin ni Vendedor. */

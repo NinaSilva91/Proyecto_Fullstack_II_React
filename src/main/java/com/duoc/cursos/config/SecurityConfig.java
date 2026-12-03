@@ -41,6 +41,8 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/imagenes/**").permitAll()
                 // El formulario de contacto es público
                 .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/contacto").permitAll()
+                // Contador de visitas: la página lo llama aunque nadie haya iniciado sesión
+                .requestMatchers(org.springframework.http.HttpMethod.POST, "/api/visitas").permitAll()
                 .anyRequest().authenticated()
             )
             .oauth2ResourceServer(oauth2 -> oauth2.jwt(jwt -> {}))
