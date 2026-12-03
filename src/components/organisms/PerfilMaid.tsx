@@ -5,7 +5,12 @@ import { useState } from "react";
 import api, { type Perfil } from "../../clients/api";
 import { useSesionContext } from "../../hooks/useSesionContext";
 import { guardarSesion } from "../../utils/storage";
-import { normalizarTratamiento, OPCIONES_TRATAMIENTO, saludoMaid, type Tratamiento } from "../../utils/tratamiento";
+import {
+  normalizarTratamiento,
+  OPCIONES_TRATAMIENTO,
+  saludoMaid,
+  type Tratamiento,
+} from "../../utils/tratamiento";
 import Field from "../molecules/Field";
 import SubirImagen from "../molecules/SubirImagen";
 
@@ -16,26 +21,43 @@ interface PerfilMaidProps {
 
 const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
   const { sesion, iniciarLocal } = useSesionContext();
+  const esAdmin = sesion?.rol === "Admin";
   const [tratamiento, setTratamiento] = useState<Tratamiento>(
     normalizarTratamiento(perfil?.tratamiento ?? sesion?.tratamiento),
   );
   const [foto, setFoto] = useState(perfil?.fotoPerfil ?? sesion?.foto ?? "");
   const [guardando, setGuardando] = useState(false);
-  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(null);
+  const [aviso, setAviso] = useState<{ ok: boolean; texto: string } | null>(
+    null,
+  );
 
   const guardar = async () => {
     if (!sesion) return;
     setGuardando(true);
     setAviso(null);
     try {
-      const actualizado = await api.actualizarPerfil({ tratamiento, fotoPerfil: foto });
+      const actualizado = await api.actualizarPerfil({
+        tratamiento,
+        fotoPerfil: foto,
+      });
       const nueva = { ...sesion, tratamiento, foto: foto || undefined };
       guardarSesion(nueva);
       iniciarLocal(nueva); // el menú cambia el saludo y la foto al tiro
       onGuardado?.(actualizado);
-      setAviso({ ok: true, texto: `Listo, desde ahora te saludamos como ${saludoMaid(sesion.nombre, tratamiento)}.` });
+      setAviso({
+        ok: true,
+        texto: esAdmin
+          ? "Listo, tu perfil quedó guardado."
+          : `Listo, desde ahora te saludamos como ${saludoMaid(sesion.nombre, tratamiento)}.`,
+      });
     } catch (problema) {
-      setAviso({ ok: false, texto: problema instanceof Error ? problema.message : "No pudimos guardar tu perfil." });
+      setAviso({
+        ok: false,
+        texto:
+          problema instanceof Error
+            ? problema.message
+            : "No pudimos guardar tu perfil.",
+      });
     } finally {
       setGuardando(false);
     }
@@ -44,30 +66,51 @@ const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
   return (
     <section className="panel mb-6 p-6">
       <h3 className="mb-3 text-lg font-extrabold text-rosa-500">Mi perfil</h3>
-      <SubirImagen valor={foto} onCambio={setFoto} carpeta="perfiles" etiqueta="Foto de perfil" />
+      <SubirImagen
+        valor={foto}
+        onCambio={setFoto}
+        carpeta="perfiles"
+        etiqueta="Foto de perfil"
+      />
       {foto && (
-        <button type="button" className="mb-4 text-xs font-bold text-rosa-500 underline" onClick={() => setFoto("")}>
+        <button
+          type="button"
+          className="mb-4 text-xs font-bold text-rosa-500 underline"
+          onClick={() => setFoto("")}
+        >
           Quitar foto
         </button>
       )}
-      <Field
-        id="perfil-tratamiento"
-        label="¿Cómo quieres que te llamemos?"
-        value={tratamiento}
-        onChange={(v) => setTratamiento(normalizarTratamiento(v))}
-        opciones={OPCIONES_TRATAMIENTO}
-        textoOpcionVacia="Elige tu trato de maid café"
-      />
-      {sesion && (
+      {/* el trato de maid café es para quienes visitan la tienda; la admin no lo usa */}
+      {!esAdmin && (
+        <Field
+          id="perfil-tratamiento"
+          label="¿Cómo quieres que te llamemos?"
+          value={tratamiento}
+          onChange={(v) => setTratamiento(normalizarTratamiento(v))}
+          opciones={OPCIONES_TRATAMIENTO}
+          textoOpcionVacia="Elige tu trato de maid café"
+        />
+      )}
+      {sesion && !esAdmin && (
         <p className="mb-4 text-sm">
-          Vista previa: <strong>{saludoMaid(sesion.nombre, tratamiento)}</strong>
+          Vista previa:{" "}
+          <strong>{saludoMaid(sesion.nombre, tratamiento)}</strong>
         </p>
       )}
-      <button type="button" className="boton" disabled={guardando} onClick={() => void guardar()}>
+      <button
+        type="button"
+        className="boton"
+        disabled={guardando}
+        onClick={() => void guardar()}
+      >
         {guardando ? "Guardando…" : "Guardar perfil"}
       </button>
       {aviso && (
-        <p role={aviso.ok ? "status" : "alert"} className={`mt-3 text-sm font-semibold ${aviso.ok ? "text-emerald-700" : "text-rose-700"}`}>
+        <p
+          role={aviso.ok ? "status" : "alert"}
+          className={`mt-3 text-sm font-semibold ${aviso.ok ? "text-emerald-700" : "text-rose-700"}`}
+        >
           {aviso.texto}
         </p>
       )}

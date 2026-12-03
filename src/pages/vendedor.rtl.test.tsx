@@ -189,6 +189,14 @@ describe("admin: dashboard general y usuarios", () => {
     expect(llamadas.some((l) => l.init?.method === "DELETE" && l.url.endsWith("/admin/usuarios/u2"))).toBe(true);
   });
 
+  it("en Mi cuenta la admin no ve 'Mi última compra' ni el trato de maid café", async () => {
+    conSesion("Admin");
+    renderConProviders(app, { ruta: "/cuenta" });
+    expect(await screen.findByText("Mi perfil")).toBeInTheDocument();
+    expect(screen.queryByText("Mi última compra")).toBeNull();
+    expect(screen.queryByLabelText("¿Cómo quieres que te llamemos?")).toBeNull();
+  });
+
   it("un jefe de tienda no entra al panel de admin", () => {
     conSesion("Vendedor");
     renderConProviders(app, { ruta: "/admin/usuarios" });
