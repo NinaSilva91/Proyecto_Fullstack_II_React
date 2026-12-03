@@ -65,7 +65,12 @@ public class Producto {
     private String vendedorNombre;
 
     // cuándo se agregó al catálogo (los productos sembrados al inicio quedan en null)
-    @org.hibernate.annotations.CreationTimestamp
     @Column(name = "fecha_creacion", updatable = false)
     private java.time.Instant fechaCreacion;
+
+    // se completa sola al guardar por primera vez (las filas antiguas quedan en null)
+    @jakarta.persistence.PrePersist
+    void marcarFecha() {
+        if (fechaCreacion == null) fechaCreacion = java.time.Instant.now();
+    }
 }

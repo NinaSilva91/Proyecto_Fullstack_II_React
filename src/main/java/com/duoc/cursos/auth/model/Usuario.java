@@ -60,7 +60,12 @@ public class Usuario {
     private String fotoPerfil;
 
     // cuándo se registró (las cuentas antiguas quedan en null)
-    @org.hibernate.annotations.CreationTimestamp
     @Column(name = "fecha_registro", updatable = false)
     private java.time.Instant fechaRegistro;
+
+    // se completa sola al guardar por primera vez (las filas antiguas quedan en null)
+    @jakarta.persistence.PrePersist
+    void marcarFecha() {
+        if (fechaRegistro == null) fechaRegistro = java.time.Instant.now();
+    }
 }
