@@ -38,6 +38,7 @@ const sesionDesdeApi = async (correo: string): Promise<Sesion> => {
     rol: rolDesdeRoles(roles),
     tratamiento: normalizarTratamiento(perfil?.tratamiento),
     foto: perfil?.fotoPerfil ?? undefined,
+    tienda: perfil?.nombreTienda ?? undefined,
   };
 };
 

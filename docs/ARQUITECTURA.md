@@ -68,7 +68,8 @@ flowchart LR
 
 1. **Navegador → API Gateway**: la SPA llama a `VITE_API_URL` (`https://sryo2aykke.execute-api.us-east-1.amazonaws.com/api`). Todas las llamadas salen de `src/clients/http.ts`, que agrega `Authorization: Bearer <accessToken>`.
 2. **API Gateway → EC2**: la ruta `ANY /api/{proxy+}` reenvía la petición tal cual al Spring Boot (puerto 8080). El Gateway no tiene autorizador: la validación del token la hace el backend.
-3. **Spring Boot valida el JWT**: como *OAuth2 Resource Server*, revisa que el token esté firmado por el User Pool de Cognito y no esté vencido; el rol sale del claim `cognito:groups` y de la tabla `usuario_roles` (`UsuarioActual`). Rutas públicas: `/auth/**`, `GET /health`, `GET /productos/**`, `GET /imagenes/**`, `POST /contacto` y `POST /visitas`; el resto exige token. `/admin/**` exige además el rol `Admin`, y un jefe/a de tienda solo puede modificar productos con su `vendedor_id`.
+3. **Spring Boot valida el JWT**: como *OAuth2 Resource Server*, revisa que el token esté firmado por el User Pool de Cognito y no esté vencido; el rol sale del claim `cognito:groups` y de la tabla `usuario_roles` (`UsuarioActual`). Rutas públicas: `/auth/**`, `GET /health`, `GET /productos/**`, `GET /imagenes/**`, `POST /contacto` y `POST /visitas`; el resto exige token. `/admin/**` exige además el rol `Admin`, y un jefe/a de tienda solo puede modificar productos con su `vendedor_id`. Los roles de la base se sincronizan con los grupos de Cognito en cada petición (Cognito manda).
+4b. **Spring Boot → Cognito (admin):** desde el panel de usuarios la admin crea (`AdminCreateUser`, con contraseña temporal por correo), edita (grupos y nombre) y elimina (`AdminDeleteUser`) cuentas de clientes y jefes/as de tienda, usando el rol `LabInstanceProfile` del EC2.
 4. **Spring Boot → Cognito**: el login y el registro los hace el backend en nombre del usuario (`/auth/login`, `/auth/registro`, verificación por código, clave temporal, recuperación de clave). El navegador **no** guarda credenciales de AWS.
 5. **Spring Boot → Supabase**: lee/escribe productos (cada uno con su jefe/a de tienda en `vendedor_id`), pedidos (descuenta stock, recalcula el total y registra el pago simulado), perfiles (trato, foto y fecha de registro), mensajes y el contador de **visitas** (una fila por día).
 6. **Spring Boot → S3**: las fotos subidas (`POST /imagenes`) se guardan en el bucket privado `fs2-api-fotos-…` y se entregan con `GET /imagenes/{productos|perfiles}/{archivo}`; nadie entra directo al bucket.
@@ -157,7 +158,7 @@ flowchart TB
 | `/login`, `/register` | Formularios | pública |
 | `/maids`, `/productos`, `/productos/:codigo`, `/carrito`, `/contacto` | Maids, merch de todas las tiendas, detalle, carrito, contacto | 🔒 `RutaProtegida` (sesión) |
 | `/checkout/:id`, `/mis-pedidos`, `/cuenta` | Pago simulado, mis pedidos, mi cuenta y perfil | 🔒 sesión |
-| `/vendedor`, `/vendedor/productos`, `/vendedor/ventas` | Dashboard de mi tienda, mis productos, mis ventas | 🔒 `RequiereRol`: Jefe/a de tienda |
+| `/vendedor`, `/vendedor/productos`, `/vendedor/ventas`, `/vendedor/clientes` | Dashboard de mi tienda, mis productos, mis ventas, mis clientes | 🔒 `RequiereRol`: Jefe/a de tienda |
 | `/admin`, `/admin/usuarios`, `/admin/productos`, `/admin/pedidos`, `/admin/mensajes` | Dashboard general, usuarios, productos, pedidos y mensajes de la plataforma | 🔒 `RequiereAdmin`: rol `Admin` |
 
 Sin sesión, cualquier ruta privada guarda el destino y redirige a `/login`; después de entrar vuelve ahí.

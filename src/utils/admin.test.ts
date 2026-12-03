@@ -1,6 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { UsuarioAdminResponse } from "../clients/types";
-import { barrasVisitas, etiquetaDia, filtrarUsuarios } from "./adminVista";
+import { barrasVisitas, etiquetaDia, filtrarUsuarios, formularioUsuarioVacio, validarFormularioUsuario } from "./adminVista";
 
 vi.mock("../config/entorno", () => ({ entorno: { apiUrl: "https://api.test/api" } }));
 import { registrarVisita } from "./visitas";
@@ -19,6 +19,16 @@ describe("vista de la admin", () => {
     expect(filtrarUsuarios(lista, "TODOS", "")).toHaveLength(3);
     expect(filtrarUsuarios(lista, "VENDEDOR", "").map((x) => x.id)).toEqual(["2"]);
     expect(filtrarUsuarios(lista, "TODOS", "DUOC").map((x) => x.id)).toEqual(["2"]);
+  });
+});
+
+describe("formulario de cuentas", () => {
+  it("pide correo al crear, y nombre de tienda solo a jefes/as", () => {
+    const f = { ...formularioUsuarioVacio(), nombre: "Ana" };
+    expect(validarFormularioUsuario(f, false).email).not.toBe("");
+    expect(validarFormularioUsuario(f, true).email).toBe("");
+    expect(validarFormularioUsuario({ ...f, tipo: "VENDEDOR" }, true).nombreTienda).toMatch(/tienda/);
+    expect(validarFormularioUsuario({ ...f, tipo: "VENDEDOR", nombreTienda: "Kawaii" }, true).nombreTienda).toBe("");
   });
 });
 

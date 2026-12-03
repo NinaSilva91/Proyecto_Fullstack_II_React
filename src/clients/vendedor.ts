@@ -2,9 +2,10 @@
 //  - GET  /productos/mios   → los productos que publicó este vendedor
 //  - POST /imagenes         → sube una foto (multipart) y devuelve su ruta
 //  - GET  /pedidos/ventas   → pedidos que incluyen productos de este vendedor
+//  - GET  /pedidos/clientes → los clientes que le compraron
 // Crear/editar/borrar productos reutiliza clients/admin.ts: el backend decide qué puede tocar cada rol.
 import { esArreglo, http, subirArchivo } from "./http";
-import type { ImagenSubidaResponse, ProductoResponse, VentaResponse } from "./types";
+import type { ClienteTiendaResponse, ImagenSubidaResponse, ProductoResponse, VentaResponse } from "./types";
 
 export const listarMisProductos = () =>
   http.get<ProductoResponse[]>("/productos/mios", {
@@ -36,5 +37,13 @@ export const listarVentas = () =>
   http.get<VentaResponse[]>("/pedidos/ventas", {
     codigoError: "VENTAS_FALLIDO",
     mensajeError: "No pudimos cargar tus ventas.",
+    validar: esArreglo,
+  });
+
+// "Mis clientes": quién le compró a la tienda (solo sus productos)
+export const listarClientes = () =>
+  http.get<ClienteTiendaResponse[]>("/pedidos/clientes", {
+    codigoError: "CLIENTES_FALLIDO",
+    mensajeError: "No pudimos cargar tus clientes.",
     validar: esArreglo,
   });

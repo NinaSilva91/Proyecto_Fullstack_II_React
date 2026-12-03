@@ -67,6 +67,7 @@ export const enlacesDe = (rol: Rol | null): { principales: Enlace[]; titulo: str
         { href: "/vendedor", texto: "Dashboard de mi tienda" },
         { href: "/vendedor/productos", texto: "Mis productos" },
         { href: "/vendedor/ventas", texto: "Mis ventas" },
+        { href: "/vendedor/clientes", texto: "Mis clientes" },
         { href: "/cuenta", texto: "Mi cuenta" },
       ],
     };
@@ -151,7 +152,10 @@ const Menu = () => {
               </p>
             )}
             {sesion.rol !== "Cliente" && (
-              <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
+              <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">
+                {etiquetaRol(sesion.rol)}
+                {sesion.rol === "Vendedor" && sesion.tienda ? ` · ${sesion.tienda}` : ""}
+              </p>
             )}
             {sesion.rol === "Cliente" && <div className="mb-3" />}
             {/* la sección propia de cada rol: "Mis compras", "Mi tienda" o "Administración" */}

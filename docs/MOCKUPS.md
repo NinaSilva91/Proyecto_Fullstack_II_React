@@ -10,7 +10,7 @@ Leyenda: ✅ implementada y funcionando con el backend en AWS · 🟡 implementa
 
 | Visitante (sin sesión) | Cliente | Jefe/a de tienda | Admin |
 |---|---|---|---|
-| Inicio, Nuestra historia, Eventos, Iniciar sesión, Registrarme | Inicio, Historia, Maids, Eventos, Nuestra Merch, Carrito, Contacto + **Mis compras**: Mis pedidos, Mi cuenta | Inicio, Eventos, Ver todas las tiendas + **Mi tienda**: Dashboard de mi tienda, Mis productos, Mis ventas, Mi cuenta | Inicio, Eventos + **Administración**: Dashboard general, Usuarios, Productos, Pedidos, Mensajes, Mi cuenta |
+| Inicio, Nuestra historia, Eventos, Iniciar sesión, Registrarme | Inicio, Historia, Maids, Eventos, Nuestra Merch, Carrito, Contacto + **Mis compras**: Mis pedidos, Mi cuenta | Inicio, Eventos, Ver todas las tiendas + **Mi tienda**: Dashboard de mi tienda, Mis productos, Mis ventas, Mis clientes, Mi cuenta | Inicio, Eventos + **Administración**: Dashboard general, Usuarios, Productos, Pedidos, Mensajes, Mi cuenta |
 
 ## Trazabilidad de vistas
 
@@ -35,7 +35,9 @@ Leyenda: ✅ implementada y funcionando con el backend en AWS · 🟡 implementa
 | 17 | Mis productos (solo los de su tienda) | `/vendedor/productos` | Jefe/a de tienda | ✅ | ![](mockups/17-mis-productos-escritorio.png) | ![](mockups/17-mis-productos-celular.png) |
 | 18 | Mis ventas | `/vendedor/ventas` | Jefe/a de tienda | ✅ | ![](mockups/18-mis-ventas-escritorio.png) | ![](mockups/18-mis-ventas-celular.png) |
 | 19 | Dashboard general (tiendas, usuarios, ventas y visitas) | `/admin` | Admin | ✅ | ![](mockups/19-admin-dashboard-general-escritorio.png) | ![](mockups/19-admin-dashboard-general-celular.png) |
-| 20 | Usuarios y su tipo | `/admin/usuarios` | Admin | ✅ | ![](mockups/20-admin-usuarios-escritorio.png) | ![](mockups/20-admin-usuarios-celular.png) |
+| 20 | Usuarios: lista, crear, editar y eliminar cuentas | `/admin/usuarios` | Admin | ✅ | ![](mockups/20-admin-usuarios-escritorio.png) | ![](mockups/20-admin-usuarios-celular.png) |
+| 25 | Mis clientes (quién le compró a la tienda) | `/vendedor/clientes` | Jefe/a de tienda | ✅ | ![](mockups/25-mis-clientes-escritorio.png) | ![](mockups/25-mis-clientes-celular.png) |
+| 26 | Nueva cuenta (formulario de la admin) | `/admin/usuarios` | Admin | ✅ | ![](mockups/26-admin-nueva-cuenta-escritorio.png) | ![](mockups/26-admin-nueva-cuenta-celular.png) |
 | 21 | Productos de todas las tiendas | `/admin/productos` | Admin | ✅ | ![](mockups/21-admin-productos-escritorio.png) | ![](mockups/21-admin-productos-celular.png) |
 | 22 | Pedidos de la plataforma | `/admin/pedidos` | Admin | ✅ | ![](mockups/22-admin-pedidos-escritorio.png) | ![](mockups/22-admin-pedidos-celular.png) |
 | 23 | Mensajes de contacto | `/admin/mensajes` | Admin | ✅ | ![](mockups/23-admin-mensajes-escritorio.png) | ![](mockups/23-admin-mensajes-celular.png) |
@@ -46,6 +48,9 @@ Leyenda: ✅ implementada y funcionando con el backend en AWS · 🟡 implementa
 - **Inicio, Nuestra historia y Eventos son públicos** (vistas 02, 05 y 06) y el Inicio termina en el video.
 - **Varias tiendas (prototipo):** cada jefe/a de tienda es una tienda; la merch muestra la tienda de cada producto y se filtra por tienda (09).
 - **Jefe/a de tienda (16–18):** ve solo su tienda: su dashboard, sus productos y sus ventas.
+- **1 jefe/a = 1 tienda:** el registro de jefe/a pide un nombre de tienda que no se puede repetir.
+- **Mis clientes (25):** el jefe/a ve quién le compró, pero no puede borrar cuentas.
+- **Gestión de cuentas (20, 26):** la admin crea, edita y elimina cuentas de clientes y jefes/as de tienda; las cuentas admin solo se manejan en Cognito.
 - **Admin (19–23):** panel propio de dueña de la plataforma: dashboard general con tiendas, usuarios y **contador de visitas**, y lista de usuarios con su tipo.
 - El telón ahora sale completo de la pantalla al abrirse, para no tapar el menú.
 

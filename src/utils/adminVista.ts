@@ -1,5 +1,6 @@
 // utils/adminVista.ts: ayudas del panel de la admin (funciones puras, fáciles de probar).
 import type { TipoUsuario, UsuarioAdminResponse } from "../clients/types";
+import { validarCorreo } from "./validators";
 import type { Barra } from "./dashboard";
 
 export const ETIQUETA_TIPO: Record<TipoUsuario, string> = {
@@ -30,3 +31,34 @@ export const filtrarUsuarios = (
       (!t || `${u.nombre} ${u.apellidos ?? ""} ${u.email}`.toLowerCase().includes(t)),
   );
 };
+
+// ---- formulario de cuenta (crear / editar) ----
+export interface FormularioUsuario {
+  email: string;
+  nombre: string;
+  apellidos: string;
+  tipo: "CLIENTE" | "VENDEDOR";
+  nombreTienda: string;
+  tratamiento: string;
+  comuna: string;
+}
+
+export const formularioUsuarioVacio = (): FormularioUsuario => ({
+  email: "",
+  nombre: "",
+  apellidos: "",
+  tipo: "CLIENTE",
+  nombreTienda: "",
+  tratamiento: "OKYAKU",
+  comuna: "",
+});
+
+// al editar no se valida el correo (no se cambia); un jefe/a de tienda necesita nombre de tienda
+export const validarFormularioUsuario = (
+  f: FormularioUsuario,
+  editando: boolean,
+): Partial<Record<keyof FormularioUsuario, string>> => ({
+  email: editando ? "" : validarCorreo(f.email),
+  nombre: f.nombre.trim().length < 2 ? "Escribe el nombre." : "",
+  nombreTienda: f.tipo === "VENDEDOR" && f.nombreTienda.trim().length < 3 ? "Escribe el nombre de la tienda (mínimo 3 letras)." : "",
+});

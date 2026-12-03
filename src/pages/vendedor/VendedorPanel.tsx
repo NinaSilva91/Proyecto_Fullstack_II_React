@@ -9,6 +9,7 @@ import { BarrasHorizontales, BarrasVerticales } from "../../components/molecules
 import { listarMisProductos, listarVentas } from "../../clients/vendedor";
 import type { ProductoResponse, VentaResponse } from "../../clients/types";
 import { useDatosRemotos } from "../../hooks/useDatosRemotos";
+import { useSesionContext } from "../../hooks/useSesionContext";
 import {
   masVendidos,
   predecirGanancia,
@@ -37,6 +38,7 @@ const Tarjeta = ({ titulo, valor, detalle }: { titulo: string; valor: string; de
 );
 
 const VendedorPanel = () => {
+  const { sesion } = useSesionContext();
   const cargar = useCallback(async (): Promise<Datos> => {
     const [productos, ventas] = await Promise.all([listarMisProductos(), listarVentas()]);
     return { productos, ventas };
@@ -63,7 +65,9 @@ const VendedorPanel = () => {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageTitle subtitulo="Ventas, ganancias y productos de tu tienda, con una predicción de ganancias.">Dashboard de mi tienda</PageTitle>
+      <PageTitle subtitulo="Ventas, ganancias y productos de tu tienda, con una predicción de ganancias.">
+        {sesion?.tienda ? `Dashboard de ${sesion.tienda}` : "Dashboard de mi tienda"}
+      </PageTitle>
 
       {error && (
         <p role="alert" className="panel mb-4 border-rosa-400 font-semibold text-rosa-500">

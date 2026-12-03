@@ -34,6 +34,7 @@ export interface Sesion {
   rol: Rol;
   tratamiento?: Tratamiento; // cómo la saluda la tienda (Ojou-sama, Goshujin-sama u Okyaku-sama)
   foto?: string; // foto de perfil
+  tienda?: string; // jefes/as de tienda: el nombre de SU tienda
 }
 
 const leer = <T,>(clave: string, porDefecto: T): T => {

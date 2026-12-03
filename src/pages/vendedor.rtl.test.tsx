@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // pruebas del panel de vendedor, mis pedidos y pago CON backend (fetch simulado)
-import { screen } from "@testing-library/react";
+import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -38,6 +38,12 @@ beforeEach(() => {
       visitasUltimos7Dias: [{ dia: "2026-12-02", cantidad: 10 }, { dia: "2026-12-03", cantidad: 14 }],
       tiendas: [{ vendedorId: null, nombre: "Secret Sweet Maid (tienda oficial)", productos: 29, unidadesVendidas: 10, ingresos: 40600 },
                 { vendedorId: "u1", nombre: "Nina", productos: 2, unidadesVendidas: 2, ingresos: 5000 }] } } },
+    "GET /api/pedidos/clientes": { body: { success: true, data: [
+      { usuarioId: "c1", nombre: "Carla Pérez", email: "carla@gmail.com", pedidos: 2, pedidosPagados: 1, unidades: 3, totalPagado: 5000, ultimaCompra: "2026-12-01T12:00:00Z" },
+    ] } },
+    "POST /api/admin/usuarios": { status: 201, body: { success: true, data: { id: "n1", email: "nueva@gmail.com", nombre: "Nueva", roles: ["VENDEDOR"], tipo: "VENDEDOR", nombreTienda: "Tienda Nueva" } } },
+    "PUT /api/admin/usuarios/u2": { body: { success: true, data: { id: "u2", email: "carla@gmail.com", nombre: "Carla", roles: ["CLIENTE"], tipo: "CLIENTE" } } },
+    "DELETE /api/admin/usuarios/u2": { body: { success: true, data: null } },
     "GET /api/admin/usuarios": { body: { success: true, data: [
       { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["VENDEDOR"], tipo: "VENDEDOR", tratamiento: "OJOU", comuna: "Santiago", fechaRegistro: "2026-12-01T12:00:00Z" },
       { id: "u2", email: "carla@gmail.com", nombre: "Carla", apellidos: "Pérez", roles: ["CLIENTE"], tipo: "CLIENTE", tratamiento: "OJOU", comuna: "Maipú", fechaRegistro: null },
@@ -150,10 +156,66 @@ describe("admin: dashboard general y usuarios", () => {
     expect(screen.getByText("Antes del registro de fechas")).toBeInTheDocument();
   });
 
+  it("crea una cuenta de jefe/a de tienda con nombre de tienda obligatorio", async () => {
+    conSesion("Admin");
+    renderConProviders(app, { ruta: "/admin/usuarios" });
+    await screen.findByText("carla@gmail.com");
+    await userEvent.click(screen.getByRole("button", { name: "Nueva cuenta" }));
+    await userEvent.type(screen.getByLabelText("Correo"), "nueva@gmail.com");
+    await userEvent.type(screen.getByLabelText("Nombre"), "Nueva");
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de cuenta"), "VENDEDOR");
+    await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(screen.getByText(/nombre de la tienda/i, { selector: "p" })).toBeInTheDocument();
+    await userEvent.type(screen.getByLabelText("Nombre de la tienda"), "Tienda Nueva");
+    await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(await screen.findByText(/le llegará una contraseña temporal/)).toBeInTheDocument();
+    const post = llamadas.find((l) => l.init?.method === "POST" && l.url.endsWith("/admin/usuarios"));
+    expect(JSON.parse(String(post?.init?.body))).toMatchObject({ email: "nueva@gmail.com", tipo: "VENDEDOR", nombreTienda: "Tienda Nueva" });
+  });
+
+  it("edita y elimina cuentas, pero no las de admin", async () => {
+    conSesion("Admin");
+    vi.stubGlobal("confirm", vi.fn(() => true));
+    renderConProviders(app, { ruta: "/admin/usuarios" });
+    await screen.findByText("carla@gmail.com");
+    expect(screen.getByText("Se maneja en Cognito")).toBeInTheDocument();
+    const fila = screen.getByText("carla@gmail.com").closest("tr") as HTMLElement;
+    await userEvent.click(within(fila).getByRole("button", { name: "Editar" }));
+    await userEvent.click(screen.getByRole("button", { name: "Guardar cambios" }));
+    expect(await screen.findByText(/actualizada/)).toBeInTheDocument();
+    const fila2 = screen.getByText("carla@gmail.com").closest("tr") as HTMLElement;
+    await userEvent.click(within(fila2).getByRole("button", { name: "Eliminar" }));
+    expect(await screen.findByText(/eliminada/)).toBeInTheDocument();
+    expect(llamadas.some((l) => l.init?.method === "DELETE" && l.url.endsWith("/admin/usuarios/u2"))).toBe(true);
+  });
+
   it("un jefe de tienda no entra al panel de admin", () => {
     conSesion("Vendedor");
     renderConProviders(app, { ruta: "/admin/usuarios" });
     expect(screen.queryByText("Usuarios", { selector: "h2" })).toBeNull();
+  });
+});
+
+describe("registro de jefe/a de tienda", () => {
+  it("pide el nombre de la tienda solo si elige jefe/a de tienda", async () => {
+    localStorage.clear();
+    sessionStorage.setItem("ssm_telon_abierto", "1");
+    renderConProviders(app, { ruta: "/register" });
+    expect(screen.queryByLabelText("Nombre de tu tienda")).toBeNull();
+    await userEvent.selectOptions(screen.getByLabelText("Tipo de usuario"), "vendedor");
+    expect(screen.getByLabelText("Nombre de tu tienda")).toBeInTheDocument();
+    await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
+    expect(screen.getByText("Escribe el nombre de tu tienda (mínimo 3 letras).")).toBeInTheDocument();
+  });
+});
+
+describe("mis clientes (jefe/a de tienda)", () => {
+  it("lista quién le compró a la tienda", async () => {
+    conSesion("Vendedor");
+    renderConProviders(app, { ruta: "/vendedor/clientes" });
+    expect(await screen.findByText("Carla Pérez")).toBeInTheDocument();
+    expect(screen.getByText("2 (1 pagados)")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Eliminar" })).toBeNull();
   });
 });
 

@@ -38,6 +38,7 @@ export interface RegistroRequest extends LoginRequest {
   comuna?: string;
   direccion?: string;
   tratamiento?: string; // OJOU, GOSHUJIN u OKYAKU
+  nombreTienda?: string; // obligatorio para jefes/as de tienda (único)
 }
 
 export interface UsuarioResponse {
@@ -84,6 +85,7 @@ export interface PerfilResponse {
   direccion?: string | null;
   tratamiento?: string | null;
   fotoPerfil?: string | null;
+  nombreTienda?: string | null;
 }
 
 // PATCH /usuarios/perfil (los dos son opcionales; fotoPerfil "" quita la foto)
@@ -242,7 +244,34 @@ export interface UsuarioAdminResponse {
   tipo: TipoUsuario;
   tratamiento?: string | null;
   comuna?: string | null;
+  nombreTienda?: string | null; // solo jefes/as de tienda
   fechaRegistro?: string | null; // null en cuentas creadas antes de guardar la fecha
+}
+
+// POST /admin/usuarios y PUT /admin/usuarios/{id} (solo clientes y jefes/as de tienda)
+export interface UsuarioAdminRequest {
+  nombre: string;
+  apellidos?: string;
+  tipo: "CLIENTE" | "VENDEDOR";
+  nombreTienda?: string;
+  tratamiento?: string;
+  comuna?: string;
+}
+
+export interface CrearUsuarioAdminRequest extends UsuarioAdminRequest {
+  email: string;
+}
+
+// GET /pedidos/clientes: "Mis clientes" del jefe/a de tienda
+export interface ClienteTiendaResponse {
+  usuarioId: string;
+  nombre: string;
+  email: string | null;
+  pedidos: number;
+  pedidosPagados: number;
+  unidades: number;
+  totalPagado: number;
+  ultimaCompra: string;
 }
 
 export interface TiendaResumen {

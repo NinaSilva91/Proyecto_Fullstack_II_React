@@ -7,7 +7,9 @@ import type {
   MensajeContactoResponse,
   ProductoRequest,
   ProductoResponse,
+  CrearUsuarioAdminRequest,
   ResumenAdminResponse,
+  UsuarioAdminRequest,
   UsuarioAdminResponse,
   RespuestaMensajeRequest,
 } from "./types";
@@ -69,4 +71,23 @@ export const listarUsuarios = () =>
     codigoError: "USUARIOS_FALLIDO",
     mensajeError: "No pudimos cargar la lista de usuarios.",
     validar: esArreglo,
+  });
+
+// la admin crea, edita y elimina cuentas de clientes y jefes/as de tienda (Cognito + base)
+export const crearUsuario = (datos: CrearUsuarioAdminRequest) =>
+  http.post<UsuarioAdminResponse, CrearUsuarioAdminRequest>("/admin/usuarios", datos, {
+    codigoError: "CREAR_USUARIO_FALLIDO",
+    mensajeError: "No pudimos crear la cuenta.",
+  });
+
+export const editarUsuario = (id: string, datos: UsuarioAdminRequest) =>
+  http.put<UsuarioAdminResponse, UsuarioAdminRequest>(`/admin/usuarios/${encodeURIComponent(id)}`, datos, {
+    codigoError: "EDITAR_USUARIO_FALLIDO",
+    mensajeError: "No pudimos guardar los cambios de la cuenta.",
+  });
+
+export const eliminarUsuario = (id: string) =>
+  http.delete(`/admin/usuarios/${encodeURIComponent(id)}`, {
+    codigoError: "ELIMINAR_USUARIO_FALLIDO",
+    mensajeError: "No pudimos eliminar la cuenta.",
   });

@@ -23,7 +23,7 @@ import {
 
 const vacio = {
   run: "", nombre: "", apellidos: "", correo: "", clave: "", confirmarClave: "", fechaNacimiento: "",
-  tipoUsuario: "", tratamiento: "", region: "", comuna: "", direccion: "",
+  tipoUsuario: "", nombreTienda: "", tratamiento: "", region: "", comuna: "", direccion: "",
 };
 
 const tiposUsuario = [
@@ -75,6 +75,11 @@ const Register = () => {
       confirmarClave: datos.confirmarClave === datos.clave ? "" : "Las contraseñas no coinciden.",
       fechaNacimiento: validarNacimiento(datos.fechaNacimiento),
       tipoUsuario: validarSeleccion(datos.tipoUsuario, "Selecciona un tipo de usuario."),
+      // 1 jefe/a = 1 tienda: si se registra como jefe/a, la tienda necesita un nombre (el backend revisa que no se repita)
+      nombreTienda:
+        datos.tipoUsuario === "vendedor" && datos.nombreTienda.trim().length < 3
+          ? "Escribe el nombre de tu tienda (mínimo 3 letras)."
+          : "",
       tratamiento: validarSeleccion(datos.tratamiento, "Elige cómo quieres que te llamemos."),
       region: validarSeleccion(datos.region, "Selecciona una región."),
       comuna: validarSeleccion(datos.comuna, "Selecciona una comuna."),
@@ -120,6 +125,7 @@ const Register = () => {
         fechaNacimiento: datos.fechaNacimiento,
         tipoUsuario: datos.tipoUsuario.trim(),
         tratamiento: normalizarTratamiento(datos.tratamiento),
+        nombreTienda: datos.tipoUsuario === "vendedor" ? datos.nombreTienda.trim() : undefined,
         region: datos.region.trim(),
         comuna: datos.comuna.trim(),
         direccion: datos.direccion.trim(),
@@ -241,6 +247,13 @@ const Register = () => {
           <Field id="registro-fecha" label="Fecha de nacimiento" type="date" value={datos.fechaNacimiento} onChange={cambiar("fechaNacimiento")} error={errores.fechaNacimiento} autoComplete="bday" />
           <Field id="registro-tipo" label="Tipo de usuario" value={datos.tipoUsuario} onChange={cambiar("tipoUsuario")} error={errores.tipoUsuario} opciones={tiposUsuario} />
         </div>
+        {datos.tipoUsuario === "vendedor" && (
+          <Field
+            id="registro-tienda" label="Nombre de tu tienda" value={datos.nombreTienda}
+            onChange={cambiar("nombreTienda")} error={errores.nombreTienda} maxLength={60}
+            ayuda="Cada jefe/a de tienda tiene UNA tienda y su nombre no se puede repetir."
+          />
+        )}
         <Field
           id="registro-tratamiento" label="¿Cómo quieres que te llamemos?" value={datos.tratamiento}
           onChange={cambiar("tratamiento")} error={errores.tratamiento} opciones={OPCIONES_TRATAMIENTO}

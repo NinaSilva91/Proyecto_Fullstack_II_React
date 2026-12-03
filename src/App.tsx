@@ -32,6 +32,7 @@ import NotFound from "./pages/not-found/NotFound";
 import ProductoDetalle from "./pages/producto-detalle/ProductoDetalle";
 import Productos from "./pages/productos/Productos";
 import Register from "./pages/register/Register";
+import VendedorClientes from "./pages/vendedor/VendedorClientes";
 import VendedorPanel from "./pages/vendedor/VendedorPanel";
 import VendedorProductos from "./pages/vendedor/VendedorProductos";
 import VendedorVentas from "./pages/vendedor/VendedorVentas";
@@ -65,6 +66,7 @@ const CheckoutSegura = privada(Checkout);
 const VendedorPanelSegura = soloVendedor(VendedorPanel);
 const VendedorProductosSegura = soloVendedor(VendedorProductos);
 const VendedorVentasSegura = soloVendedor(VendedorVentas);
+const VendedorClientesSegura = soloVendedor(VendedorClientes);
 
 export const Rutas = () => (
   <Switch>
@@ -91,6 +93,7 @@ export const Rutas = () => (
     <Route path="/vendedor" component={VendedorPanelSegura} />
     <Route path="/vendedor/productos" component={VendedorProductosSegura} />
     <Route path="/vendedor/ventas" component={VendedorVentasSegura} />
+    <Route path="/vendedor/clientes" component={VendedorClientesSegura} />
 
     {/* seguras + rol Admin (dueña de la plataforma): dashboard general, usuarios, productos, pedidos y mensajes */}
     <Route path="/admin">
