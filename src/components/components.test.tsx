@@ -110,6 +110,7 @@ describe("organismo Menu", () => {
     expect(screen.getByRole("link", { name: "Mis ventas" })).toBeInTheDocument();
     expect(screen.queryByRole("link", { name: /Carrito/ })).toBeNull();
     expect(screen.getByText("Jefe/a de tienda")).toBeInTheDocument();
+    expect(screen.queryByText(/Okaerinasaimase/)).toBeNull();
     otro.unmount();
     conSesion("Admin");
     renderConProviders(<Menu />);

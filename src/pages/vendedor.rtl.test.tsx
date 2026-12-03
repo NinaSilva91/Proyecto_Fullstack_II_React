@@ -210,8 +210,11 @@ describe("registro de jefe/a de tienda", () => {
     sessionStorage.setItem("ssm_telon_abierto", "1");
     renderConProviders(app, { ruta: "/register" });
     expect(screen.queryByLabelText("Nombre de tu tienda")).toBeNull();
+    expect(screen.getByLabelText("¿Cómo quieres que te llamemos?")).toBeInTheDocument();
     await userEvent.selectOptions(screen.getByLabelText("Tipo de usuario"), "vendedor");
     expect(screen.getByLabelText("Nombre de tu tienda")).toBeInTheDocument();
+    // el trato de maid café es solo para clientes
+    expect(screen.queryByLabelText("¿Cómo quieres que te llamemos?")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "Crear cuenta" }));
     expect(screen.getByText("Escribe el nombre de tu tienda (mínimo 3 letras).")).toBeInTheDocument();
   });

@@ -80,7 +80,9 @@ const Register = () => {
         datos.tipoUsuario === "vendedor" && datos.nombreTienda.trim().length < 3
           ? "Escribe el nombre de tu tienda (mínimo 3 letras)."
           : "",
-      tratamiento: validarSeleccion(datos.tratamiento, "Elige cómo quieres que te llamemos."),
+      // el trato de maid café es solo para clientes (los jefes/as de tienda no lo eligen)
+      tratamiento:
+        datos.tipoUsuario === "vendedor" ? "" : validarSeleccion(datos.tratamiento, "Elige cómo quieres que te llamemos."),
       region: validarSeleccion(datos.region, "Selecciona una región."),
       comuna: validarSeleccion(datos.comuna, "Selecciona una comuna."),
       direccion: validarDireccion(datos.direccion),
@@ -124,7 +126,7 @@ const Register = () => {
         apellidos: datos.apellidos.trim(),
         fechaNacimiento: datos.fechaNacimiento,
         tipoUsuario: datos.tipoUsuario.trim(),
-        tratamiento: normalizarTratamiento(datos.tratamiento),
+        tratamiento: datos.tipoUsuario === "vendedor" ? undefined : normalizarTratamiento(datos.tratamiento),
         nombreTienda: datos.tipoUsuario === "vendedor" ? datos.nombreTienda.trim() : undefined,
         region: datos.region.trim(),
         comuna: datos.comuna.trim(),
@@ -254,12 +256,14 @@ const Register = () => {
             ayuda="Cada jefe/a de tienda tiene UNA tienda y su nombre no se puede repetir."
           />
         )}
-        <Field
-          id="registro-tratamiento" label="¿Cómo quieres que te llamemos?" value={datos.tratamiento}
-          onChange={cambiar("tratamiento")} error={errores.tratamiento} opciones={OPCIONES_TRATAMIENTO}
-          textoOpcionVacia="Elige tu trato de maid café"
-          ayuda="Así te saludaremos al entrar, por ejemplo: Ojou-sama Carla."
-        />
+        {datos.tipoUsuario !== "vendedor" && (
+          <Field
+            id="registro-tratamiento" label="¿Cómo quieres que te llamemos?" value={datos.tratamiento}
+            onChange={cambiar("tratamiento")} error={errores.tratamiento} opciones={OPCIONES_TRATAMIENTO}
+            textoOpcionVacia="Elige tu trato de maid café"
+            ayuda="Así te saludaremos al entrar, por ejemplo: Ojou-sama Carla."
+          />
+        )}
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field id="registro-region" label="Región" value={datos.region} onChange={cambiarRegion} error={errores.region} opciones={regiones} textoOpcionVacia="Selecciona una región" />
           {/* las comunas dependen de la región: si no elegí región, la lista queda vacía y apagada */}

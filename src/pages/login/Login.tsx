@@ -46,7 +46,9 @@ const sesionDesdeApi = async (correo: string): Promise<Sesion> => {
 const bienvenida = (sesion: Sesion): string =>
   sesion.rol === "Admin"
     ? "¡Bienvenida/o administrador/a!"
-    : `Okaerinasaimase, ${saludoMaid(sesion.nombre, sesion.tratamiento)}.`;
+    : sesion.rol === "Vendedor"
+      ? `¡Hola, ${sesion.nombre}! Ya puedes revisar tu tienda.`
+      : `Okaerinasaimase, ${saludoMaid(sesion.nombre, sesion.tratamiento)}.`;
 
 const Login = () => {
   // al entrar le aviso al SesionContext quién inició sesión

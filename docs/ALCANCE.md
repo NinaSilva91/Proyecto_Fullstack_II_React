@@ -35,12 +35,12 @@ Leyenda: ✅ implementado y probado · 🟡 implementado con limitaciones · ⬜
 |---|---|---|---|
 | RF01 | **Inicio, Nuestra historia y Eventos son públicos**: se ven sin cuenta. El Inicio termina en el video de la última presentación. | Visitante | ✅ |
 | RF02 | La primera vez que alguien sin sesión abre la página aparece un **telón rosado**; al tocarlo suena un tilín mágico, caen estrellas y las cortinas salen de la pantalla. | Visitante | ✅ |
-| RF03 | Registrarse con RUN (dígito verificador), nombre, apellidos, correo (`@duocuc.cl`, `@profesor.duocuc.cl`, `@gmail.com`), contraseña segura, fecha de nacimiento, tipo de usuario (cliente o jefe/a de tienda), **nombre de la tienda** (solo jefes/as, único), **trato de maid café**, región, comuna y dirección. | Visitante | ✅ |
-| RF04 | Elegir el **trato de maid café**: *Ojou-sama* (señorita), *Goshujin-sama* (amo) u *Okyaku-sama* (invitado/a de honor, sin pronombre). | Visitante, Cliente | ✅ |
+| RF03 | Registrarse con RUN (dígito verificador), nombre, apellidos, correo (`@duocuc.cl`, `@profesor.duocuc.cl`, `@gmail.com`), contraseña segura, fecha de nacimiento, tipo de usuario (cliente o jefe/a de tienda), **nombre de la tienda** (solo jefes/as, único), **trato de maid café** (solo clientes), región, comuna y dirección. | Visitante | ✅ |
+| RF04 | Elegir el **trato de maid café** (solo clientes): *Ojou-sama* (señorita), *Goshujin-sama* (amo) u *Okyaku-sama* (invitado/a de honor, sin pronombre). Jefes/as de tienda y admin no lo usan. | Visitante, Cliente | ✅ |
 | RF05 | Verificar la cuenta con el código que Cognito envía al correo y reenviarlo. | Visitante | ✅ |
 | RF06 | Iniciar sesión; resolver la clave temporal; recuperar la contraseña con código al correo. | Visitante | ✅ |
-| RF07 | El menú saluda según el trato ("Okaerinasaimase, **Ojou-sama Carla**") y muestra la sección propia del rol. | Con sesión | ✅ |
-| RF08 | **Mi cuenta → Mi perfil**: foto de perfil (S3) y cambio de trato; además perfil, última compra, dirección, contraseña y correo. | Con sesión | ✅ |
+| RF07 | El menú muestra la sección propia del rol; a los clientes los saluda con su trato ("Okaerinasaimase, **Ojou-sama Carla**") y a jefes/as y admin con "Hola, nombre". | Con sesión | ✅ |
+| RF08 | **Mi cuenta → Mi perfil**: foto de perfil (S3) y, para clientes, cambio de trato y "Mi última compra"; además datos, dirección, contraseña y correo. | Con sesión | ✅ |
 | RF09 | Contar las **visitas** a la página: una por pestaña del navegador (`POST /visitas`). | Visitante | ✅ |
 | RF10 | Cerrar sesión. | Con sesión | ✅ |
 

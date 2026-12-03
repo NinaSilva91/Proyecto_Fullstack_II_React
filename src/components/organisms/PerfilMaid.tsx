@@ -21,7 +21,8 @@ interface PerfilMaidProps {
 
 const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
   const { sesion, iniciarLocal } = useSesionContext();
-  const esAdmin = sesion?.rol === "Admin";
+  // el trato de maid café es solo para clientes; jefes/as de tienda y admin solo cambian su foto
+  const sinTrato = sesion?.rol !== "Cliente";
   const [tratamiento, setTratamiento] = useState<Tratamiento>(
     normalizarTratamiento(perfil?.tratamiento ?? sesion?.tratamiento),
   );
@@ -46,7 +47,7 @@ const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
       onGuardado?.(actualizado);
       setAviso({
         ok: true,
-        texto: esAdmin
+        texto: sinTrato
           ? "Listo, tu perfil quedó guardado."
           : `Listo, desde ahora te saludamos como ${saludoMaid(sesion.nombre, tratamiento)}.`,
       });
@@ -81,8 +82,8 @@ const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
           Quitar foto
         </button>
       )}
-      {/* el trato de maid café es para quienes visitan la tienda; la admin no lo usa */}
-      {!esAdmin && (
+      {/* el trato de maid café es solo para clientes */}
+      {!sinTrato && (
         <Field
           id="perfil-tratamiento"
           label="¿Cómo quieres que te llamemos?"
@@ -92,7 +93,7 @@ const PerfilMaid = ({ perfil, onGuardado }: PerfilMaidProps) => {
           textoOpcionVacia="Elige tu trato de maid café"
         />
       )}
-      {sesion && !esAdmin && (
+      {sesion && !sinTrato && (
         <p className="mb-4 text-sm">
           Vista previa:{" "}
           <strong>{saludoMaid(sesion.nombre, tratamiento)}</strong>

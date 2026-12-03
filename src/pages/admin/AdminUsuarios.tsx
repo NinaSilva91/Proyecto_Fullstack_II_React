@@ -69,7 +69,7 @@ const AdminUsuarios = () => {
       apellidos: form.apellidos.trim() || undefined,
       tipo: form.tipo,
       nombreTienda: form.tipo === "VENDEDOR" ? form.nombreTienda.trim() : undefined,
-      tratamiento: form.tratamiento,
+      tratamiento: form.tipo === "CLIENTE" ? form.tratamiento : undefined,
       comuna: form.comuna.trim() || undefined,
     };
     setGuardando(true);
@@ -161,8 +161,10 @@ const AdminUsuarios = () => {
               <Field id="au-tienda" label="Nombre de la tienda" value={form.nombreTienda} onChange={campo("nombreTienda")}
                 error={erroresForm.nombreTienda} maxLength={60} ayuda="Único: 1 jefe/a de tienda = 1 tienda." />
             )}
-            <Field id="au-trato" label="Trato de maid café" value={form.tratamiento} onChange={campo("tratamiento")}
-              opciones={OPCIONES_TRATAMIENTO} />
+            {form.tipo === "CLIENTE" && (
+              <Field id="au-trato" label="Trato de maid café" value={form.tratamiento} onChange={campo("tratamiento")}
+                opciones={OPCIONES_TRATAMIENTO} />
+            )}
             <Field id="au-comuna" label="Comuna" value={form.comuna} onChange={campo("comuna")} />
           </div>
           {!editandoId && (
@@ -224,7 +226,7 @@ const AdminUsuarios = () => {
                   <span className={`rounded-full px-3 py-0.5 text-xs font-bold ${COLOR_TIPO[u.tipo]}`}>{ETIQUETA_TIPO[u.tipo]}</span>
                 </td>
                 <td className="px-3 py-2">{u.nombreTienda ?? "—"}</td>
-                <td className="px-3 py-2">{u.tipo === "ADMIN" ? "—" : tituloMaid(normalizarTratamiento(u.tratamiento))}</td>
+                <td className="px-3 py-2">{u.tipo === "CLIENTE" ? tituloMaid(normalizarTratamiento(u.tratamiento)) : "—"}</td>
                 <td className="px-3 py-2">{u.comuna ?? "—"}</td>
                 <td className="px-3 py-2 text-xs">{u.fechaRegistro ? formatearFechaHora(u.fechaRegistro) : "Antes del registro de fechas"}</td>
                 <td className="whitespace-nowrap px-3 py-2 text-right">

@@ -143,7 +143,8 @@ const Menu = () => {
               <Photo src={sesion.foto} alt="Mi foto de perfil" className="mx-auto mb-2 h-16 w-16 rounded-full border-4 border-white object-cover shadow" />
             )}
             {/* saludo de maid café: "Ojou-sama Carla", "Goshujin-sama Diego" u "Okyaku-sama Alex" */}
-            {sesion.rol === "Admin" ? (
+            {/* el saludo de maid café es solo para clientes; jefes/as y admin ven "Hola, nombre" */}
+            {sesion.rol !== "Cliente" ? (
               <p className="text-sm font-bold">Hola, {sesion.nombre}</p>
             ) : (
               <p className="text-sm font-semibold">
