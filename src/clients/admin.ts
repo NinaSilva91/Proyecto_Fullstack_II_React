@@ -1,4 +1,4 @@
-// clients/admin.ts: llamadas del área de administradora (mantenedores de productos y mensajes).
+// clients/admin.ts: llamadas del área de administradora (dashboard general, usuarios, productos y mensajes).
 // Solo funcionan con sesión de rol Admin: http.ts manda el token y el backend responde 401/403 si no vale.
 import { esArreglo, http } from "./http";
 import type {
@@ -7,6 +7,8 @@ import type {
   MensajeContactoResponse,
   ProductoRequest,
   ProductoResponse,
+  ResumenAdminResponse,
+  UsuarioAdminResponse,
   RespuestaMensajeRequest,
 } from "./types";
 
@@ -54,3 +56,17 @@ export const actualizarProducto = (codigo: string, producto: ProductoRequest) =>
 
 export const eliminarProducto = (codigo: string) =>
   http.delete(codigoUrl(codigo), { codigoError: "BORRADO_FALLIDO", mensajeError: "No pudimos eliminar el producto." });
+
+// ---------- dashboard general y usuarios ----------
+export const obtenerResumenAdmin = () =>
+  http.get<ResumenAdminResponse>("/admin/resumen", {
+    codigoError: "RESUMEN_FALLIDO",
+    mensajeError: "No pudimos cargar el dashboard general.",
+  });
+
+export const listarUsuarios = () =>
+  http.get<UsuarioAdminResponse[]>("/admin/usuarios", {
+    codigoError: "USUARIOS_FALLIDO",
+    mensajeError: "No pudimos cargar la lista de usuarios.",
+    validar: esArreglo,
+  });

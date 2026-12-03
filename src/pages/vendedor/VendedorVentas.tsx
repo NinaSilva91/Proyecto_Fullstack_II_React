@@ -1,6 +1,9 @@
-// pages/vendedor/VendedorVentas.tsx: PEDIDOS de la tienda (ruta /vendedor/ventas).
-// La dueña (y la admin) ven todos los pedidos de la tienda y si ya están pagados.
+// pages/vendedor/VendedorVentas.tsx: dos rutas con la misma página:
+//  - /vendedor/ventas (jefe/a de tienda): "Mis ventas", solo las líneas de SUS productos
+//  - /admin/pedidos (admin): todos los pedidos de todas las tiendas
+// El backend decide qué devolver según el rol del token.
 import { useCallback } from "react";
+import { useSesionContext } from "../../hooks/useSesionContext";
 import PageTitle from "../../components/atoms/PageTitle";
 import { listarVentas } from "../../clients/vendedor";
 import type { VentaResponse } from "../../clients/types";
@@ -11,10 +14,13 @@ import { formatearFechaHora, formatearPrecio, textoEstado } from "../../utils/fo
 const VendedorVentas = () => {
   const cargar = useCallback(() => listarVentas(), []);
   const { datos: ventas, cargando, error } = useDatosRemotos<VentaResponse[]>(cargar, []);
+  const esAdmin = useSesionContext().sesion?.rol === "Admin";
 
   return (
     <div className="mx-auto max-w-5xl">
-      <PageTitle subtitulo="Todos los pedidos de la tienda y su estado de pago.">Pedidos de la tienda</PageTitle>
+      <PageTitle subtitulo={esAdmin ? "Todos los pedidos de todas las tiendas y su estado de pago." : "Los pedidos que incluyen productos de tu tienda."}>
+        {esAdmin ? "Pedidos de la plataforma" : "Mis ventas"}
+      </PageTitle>
 
       <div className="mb-4 grid gap-3 sm:grid-cols-3">
         <div className="panel text-center">

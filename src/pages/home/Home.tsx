@@ -1,13 +1,9 @@
-// PÁGINA: INICIO (ruta "/")  <- mi index.html de antes
-// Acá muestro: la bienvenida, la foto de portada, el video de la última presentación
-// y los productos destacados.
+// PÁGINA: INICIO (ruta "/")  <- mi index.html de antes. Es PÚBLICA: la ve cualquiera, con o sin cuenta.
+// Acá muestro: la bienvenida, la foto de portada, los accesos a la comunidad y el video de
+// la última presentación. La página termina en el video (la merch se ve en "Nuestra Merch").
 import { Link } from "wouter";
-import CatalogoEstado from "../../components/molecules/CatalogoEstado";
 import PageTitle from "../../components/atoms/PageTitle";
 import Photo from "../../components/atoms/Photo";
-import ProductoCard from "../../components/molecules/ProductoCard";
-import { useCatalogo } from "../../hooks/useCatalogo";
-import { useCarrito } from "../../hooks/useCarrito";
 
 // acá puse los 3 accesos a las páginas de la comunidad; si agrego otra, solo sumo una línea
 const accesos = [
@@ -17,11 +13,6 @@ const accesos = [
 ];
 
 const Home = () => {
-  // el catálogo y el carrito llegan por Context (ya no por props desde App.tsx)
-  const { productos, cargando, error } = useCatalogo();
-  const { agregar: onAgregar } = useCarrito();
-  // acá saco los productos que el backend marca como destacados
-  const destacados = productos.filter((p) => p.destacado);
   return (
     <div className="mx-auto max-w-6xl">
       {/* ---------- Bienvenida ---------- */}
@@ -88,23 +79,6 @@ const Home = () => {
             ▶
           </span>
         </a>
-      </section>
-
-      {/* ---------- Productos destacados ---------- */}
-      <section className="mt-8">
-        <PageTitle subtitulo="Lo más lindo de nuestra tienda">Productos destacados</PageTitle>
-        <CatalogoEstado
-          cargando={cargando}
-          error={error}
-          vacio={!cargando && !error && destacados.length === 0}
-        />
-        {destacados.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {destacados.map((producto) => (
-              <ProductoCard key={producto.codigo} producto={producto} onAgregar={onAgregar} />
-            ))}
-          </div>
-        )}
       </section>
     </div>
   );

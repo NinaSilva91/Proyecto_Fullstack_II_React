@@ -12,29 +12,23 @@ import { saludoMaid } from "../../utils/tratamiento";
 import Insignia from "../atoms/Insignia";
 import Photo from "../atoms/Photo";
 
-// opciones extra según el ROL (cliente, vendedor o admin)
-const enlacesPorRol: Record<Rol, { href: string; texto: string }[]> = {
-  Cliente: [
-    { href: "/mis-pedidos", texto: "Mis pedidos" },
-    { href: "/cuenta", texto: "Mi cuenta" },
-  ],
-  // el rol "Vendedor" es la DUEÑA de la tienda: administra el catálogo y ve todos los pedidos
-  Vendedor: [
-    { href: "/vendedor", texto: "Dashboard" },
-    { href: "/vendedor/productos", texto: "Productos" },
-    { href: "/vendedor/ventas", texto: "Pedidos" },
-    { href: "/cuenta", texto: "Mi cuenta" },
-  ],
-  Admin: [
-    { href: "/vendedor", texto: "Dashboard" },
-    { href: "/admin", texto: "Mantenedores" },
-    { href: "/vendedor/ventas", texto: "Pedidos" },
-    { href: "/cuenta", texto: "Mi cuenta" },
-  ],
-};
+// Cada tipo de usuario ve un menú DISTINTO:
+//  - sin sesión: lo público (Inicio, Historia, Eventos) + Iniciar sesión / Registrarme
+//  - Cliente: la tienda completa para comprar + sus pedidos
+//  - Jefe/a de tienda (rol Vendedor): la gestión de SU tienda
+//  - Admin (dueña de la plataforma): el panel con todas las tiendas, usuarios y visitas
+interface Enlace {
+  href: string;
+  texto: string;
+}
 
-// links de la TIENDA: solo se muestran con la sesión iniciada (sin sesión solo se ve login/registro)
-const enlaces = [
+const PUBLICOS: Enlace[] = [
+  { href: "/", texto: "Inicio" },
+  { href: "/historia", texto: "Nuestra historia" },
+  { href: "/eventos", texto: "Eventos" },
+];
+
+const TIENDA: Enlace[] = [
   { href: "/", texto: "Inicio" },
   { href: "/historia", texto: "Nuestra historia" },
   { href: "/maids", texto: "Maids" },
@@ -43,6 +37,50 @@ const enlaces = [
   { href: "/carrito", texto: "Carrito" },
   { href: "/contacto", texto: "Contacto" },
 ];
+
+export const enlacesDe = (rol: Rol | null): { principales: Enlace[]; titulo: string; propios: Enlace[] } => {
+  if (rol === "Admin")
+    return {
+      principales: [
+        { href: "/", texto: "Inicio" },
+        { href: "/eventos", texto: "Eventos" },
+      ],
+      titulo: "Administración",
+      propios: [
+        { href: "/admin", texto: "Dashboard general" },
+        { href: "/admin/usuarios", texto: "Usuarios" },
+        { href: "/admin/productos", texto: "Productos" },
+        { href: "/admin/pedidos", texto: "Pedidos" },
+        { href: "/admin/mensajes", texto: "Mensajes" },
+        { href: "/cuenta", texto: "Mi cuenta" },
+      ],
+    };
+  if (rol === "Vendedor")
+    return {
+      principales: [
+        { href: "/", texto: "Inicio" },
+        { href: "/eventos", texto: "Eventos" },
+        { href: "/productos", texto: "Ver todas las tiendas" },
+      ],
+      titulo: "Mi tienda",
+      propios: [
+        { href: "/vendedor", texto: "Dashboard de mi tienda" },
+        { href: "/vendedor/productos", texto: "Mis productos" },
+        { href: "/vendedor/ventas", texto: "Mis ventas" },
+        { href: "/cuenta", texto: "Mi cuenta" },
+      ],
+    };
+  if (rol === "Cliente")
+    return {
+      principales: TIENDA,
+      titulo: "Mis compras",
+      propios: [
+        { href: "/mis-pedidos", texto: "Mis pedidos" },
+        { href: "/cuenta", texto: "Mi cuenta" },
+      ],
+    };
+  return { principales: PUBLICOS, titulo: "", propios: [] };
+};
 
 const Menu = () => {
   // ORGANISMO: lee la sesión y el carrito desde los Contexts (ya no por props)
@@ -56,7 +94,8 @@ const Menu = () => {
   // acá reviso si el link es la página donde estoy, para subrayarlo
   // "/" y "/vendedor" se marcan solo si es exactamente esa página (si no, "/vendedor/ventas" marcaría ambos)
   const esActivo = (href: string) =>
-    href === "/" || href === "/vendedor" ? ubicacion === href : ubicacion.startsWith(href);
+    href === "/" || href === "/vendedor" || href === "/admin" ? ubicacion === href : ubicacion.startsWith(href);
+  const { principales, titulo, propios } = enlacesDe(sesion?.rol ?? null);
   const claseLink = (href: string) =>
     `flex items-center justify-between rounded-full px-4 py-2 font-bold text-white transition ${
       esActivo(href) ? "bg-white/90 !text-rosa-500 shadow" : "hover:bg-white/25"
@@ -68,7 +107,7 @@ const Menu = () => {
     <header className="sticky top-0 z-40 bg-rosa-300 text-white shadow-lg shadow-rosa-300/40 lg:col-span-3 lg:h-screen lg:self-start lg:overflow-y-auto lg:rounded-r-3xl xl:col-span-2">
       {/* fila de arriba: el logo y el botón ☰ (el botón solo aparece en celular) */}
       <div className="flex items-center justify-between px-4 py-3 lg:flex-col lg:gap-2 lg:px-5 lg:pt-8 lg:pb-4">
-        <Link href={sesion ? "/" : "/login"} onClick={cerrar} className="marco-nombre bg-white/15 text-lg font-extrabold leading-tight text-white lg:mt-2 lg:text-center lg:text-xl">
+        <Link href="/" onClick={cerrar} className="marco-nombre bg-white/15 text-lg font-extrabold leading-tight text-white lg:mt-2 lg:text-center lg:text-xl">
           Secret Sweet Maid
         </Link>
         <button
@@ -84,21 +123,17 @@ const Menu = () => {
 
       {/* los links: en celular están escondidos hasta tocar ☰ y en computador se ven siempre */}
       <nav className={`${abierto ? "block" : "hidden"} px-4 pb-6 lg:block lg:px-5`}>
-        {sesion && (
-          <>
-            <ul className="flex flex-col gap-1.5">
-              {enlaces.map((e) => (
-                <li key={e.href}>
-                  <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
-                    {e.texto}
-                    {e.href === "/carrito" && contador}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <hr className="my-4 border-white/40" />
-          </>
-        )}
+        <ul className="flex flex-col gap-1.5">
+          {principales.map((e) => (
+            <li key={e.href}>
+              <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
+                {e.texto}
+                {e.href === "/carrito" && contador}
+              </Link>
+            </li>
+          ))}
+        </ul>
+        <hr className="my-4 border-white/40" />
 
         {/* acá cambia según haya sesión iniciada o no */}
         {sesion ? (
@@ -119,9 +154,10 @@ const Menu = () => {
               <p className="mb-3 inline-block rounded-full bg-white/30 px-3 py-0.5 text-xs font-bold">{etiquetaRol(sesion.rol)}</p>
             )}
             {sesion.rol === "Cliente" && <div className="mb-3" />}
-            {/* opciones según el rol: cliente (sus pedidos), dueña (dashboard/productos/pedidos), admin */}
+            {/* la sección propia de cada rol: "Mis compras", "Mi tienda" o "Administración" */}
+            <p className="mb-1 px-4 text-left text-xs font-extrabold uppercase tracking-widest text-white/80">{titulo}</p>
             <ul className="mb-3 flex flex-col gap-1.5 text-left">
-              {enlacesPorRol[sesion.rol].map((e) => (
+              {propios.map((e) => (
                 <li key={e.href}>
                   <Link href={e.href} onClick={cerrar} className={claseLink(e.href)}>
                     {e.texto}
@@ -143,7 +179,7 @@ const Menu = () => {
         ) : (
           <ul className="flex flex-col gap-1.5">
             <li className="mb-2 px-2 text-center text-sm font-semibold">
-              Inicia sesión para ver la tienda, las maids y la merch.
+              Inicia sesión para comprar la merch y conocer a las maids.
             </li>
             <li>
               <Link href="/login" onClick={cerrar} className={claseLink("/login")}>

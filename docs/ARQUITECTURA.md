@@ -11,17 +11,19 @@
 
 ```mermaid
 flowchart LR
-    cliente([Cliente<br/>compra merch, paga y ve sus pedidos])
-    duena([Dueño/a de la tienda<br/>dashboard, catálogo y pedidos])
-    admin([Administrador/a<br/>mantenedores de productos y mensajes])
+    visitante([Visitante<br/>mira Inicio, Historia y Eventos])
+    cliente([Cliente<br/>compra en todas las tiendas y paga])
+    duena([Jefe/a de tienda<br/>administra SU tienda])
+    admin([Admin<br/>dueña de la plataforma])
     sistema[[Tienda Online<br/>Secret Sweet Maid]]
     cognito[(AWS Cognito<br/>identidad y grupos)]
     supabase[(Supabase<br/>PostgreSQL)]
     s3[(AWS S3<br/>fotos de productos y perfiles)]
 
+    visitante -- navega sin cuenta --> sistema
     cliente -- se registra, compra y paga --> sistema
-    duena -- revisa ventas y administra productos --> sistema
-    admin -- administra catálogo y mensajes --> sistema
+    duena -- vende sus productos y revisa sus ventas --> sistema
+    admin -- supervisa tiendas, usuarios y visitas --> sistema
     sistema -- registra / valida usuarios y roles --> cognito
     sistema -- guarda productos, pedidos, perfiles y mensajes --> supabase
     sistema -- guarda y entrega fotos --> s3
@@ -29,15 +31,16 @@ flowchart LR
 
 | Actor / sistema | Qué hace | Estado |
 |---|---|---|
-| Cliente (grupo `CLIENTE`) | Entra por el telón, ve la comunidad y el catálogo, compra, paga (simulado), revisa "Mis pedidos" y personaliza su perfil (foto y trato de maid café). | ✅ |
-| Dueño/a de la tienda (grupo `VENDEDOR`) | Dashboard con indicadores, gráficos y predicción de ganancias; agrega, edita y quita productos con foto; ve todos los pedidos. | ✅ |
-| Administrador/a (grupo `Admin`) | Mantenedores de productos y de mensajes de contacto; también ve el dashboard y los pedidos. | ✅ |
+| Visitante (sin sesión) | Ve Inicio (hasta el video), Nuestra historia y Eventos; puede registrarse o iniciar sesión. Cada visita se cuenta. | ✅ |
+| Cliente (grupo `CLIENTE`) | Ve la merch de todas las tiendas, compra, paga (simulado), revisa "Mis pedidos" y personaliza su perfil (foto y trato de maid café). | ✅ |
+| Jefe/a de tienda (grupo `VENDEDOR`) | Dashboard de **su** tienda con predicción de ganancias; crea, edita y elimina **solo sus** productos; ve **sus** ventas. | ✅ |
+| Admin (grupo `Admin`, creado en Cognito) | Dashboard general (tiendas, usuarios, ventas y visitas), lista de usuarios, productos y pedidos de todas las tiendas, mensajes. | ✅ |
 | AWS Cognito | User Pool con login por correo y verificación por código; los grupos definen el rol. | ✅ |
 | Supabase | Base PostgreSQL donde el backend guarda productos, pedidos, perfiles y mensajes. | ✅ |
 | AWS S3 | Bucket privado con las fotos de productos y de perfil; el backend las sube y las entrega. | ✅ |
 
 > **Roles:** la pauta propone Estudiante/Docente/Voluntario/Administrador para la app móvil.
-> En la tienda web se usan los roles del dominio de una tienda: `Cliente`, `Dueño/a de la tienda` (grupo `VENDEDOR`) y `Admin`.
+> La web es una plataforma con varias tiendas (prototipo): `Cliente`, `Jefe/a de tienda` (grupo `VENDEDOR`, una tienda por persona) y `Admin` (dueña de la plataforma).
 
 ---
 
@@ -65,9 +68,9 @@ flowchart LR
 
 1. **Navegador → API Gateway**: la SPA llama a `VITE_API_URL` (`https://sryo2aykke.execute-api.us-east-1.amazonaws.com/api`). Todas las llamadas salen de `src/clients/http.ts`, que agrega `Authorization: Bearer <accessToken>`.
 2. **API Gateway → EC2**: la ruta `ANY /api/{proxy+}` reenvía la petición tal cual al Spring Boot (puerto 8080). El Gateway no tiene autorizador: la validación del token la hace el backend.
-3. **Spring Boot valida el JWT**: como *OAuth2 Resource Server*, revisa que el token esté firmado por el User Pool de Cognito y no esté vencido; el rol sale del claim `cognito:groups` y de la tabla `usuario_roles` (`UsuarioActual`). Rutas públicas: `/auth/**`, `GET /health`, `GET /productos/**`, `GET /imagenes/**` y `POST /contacto`; el resto exige token.
+3. **Spring Boot valida el JWT**: como *OAuth2 Resource Server*, revisa que el token esté firmado por el User Pool de Cognito y no esté vencido; el rol sale del claim `cognito:groups` y de la tabla `usuario_roles` (`UsuarioActual`). Rutas públicas: `/auth/**`, `GET /health`, `GET /productos/**`, `GET /imagenes/**`, `POST /contacto` y `POST /visitas`; el resto exige token. `/admin/**` exige además el rol `Admin`, y un jefe/a de tienda solo puede modificar productos con su `vendedor_id`.
 4. **Spring Boot → Cognito**: el login y el registro los hace el backend en nombre del usuario (`/auth/login`, `/auth/registro`, verificación por código, clave temporal, recuperación de clave). El navegador **no** guarda credenciales de AWS.
-5. **Spring Boot → Supabase**: lee/escribe productos, pedidos (descuenta stock, recalcula el total y registra el pago simulado), perfiles (trato y foto) y mensajes.
+5. **Spring Boot → Supabase**: lee/escribe productos (cada uno con su jefe/a de tienda en `vendedor_id`), pedidos (descuenta stock, recalcula el total y registra el pago simulado), perfiles (trato, foto y fecha de registro), mensajes y el contador de **visitas** (una fila por día).
 6. **Spring Boot → S3**: las fotos subidas (`POST /imagenes`) se guardan en el bucket privado `fs2-api-fotos-…` y se entregan con `GET /imagenes/{productos|perfiles}/{archivo}`; nadie entra directo al bucket.
 7. **Respuesta**: siempre con el envoltorio `{ success, data, message }` (tipo `ApiResponse<T>` en `src/clients/types.ts`).
 
@@ -106,9 +109,9 @@ flowchart LR
 ```mermaid
 flowchart TB
     subgraph Vista
-        pages["pages/<br/>Home, Productos, ProductoDetalle, Carrito, Checkout, MisPedidos,<br/>Login, Register, Contacto, Cuenta, vendedor/*, admin/*"]
+        pages["pages/<br/>Home, Historia, Eventos (públicas), Productos, ProductoDetalle, Carrito,<br/>Checkout, MisPedidos, Login, Register, Contacto, Cuenta,<br/>vendedor/* (jefe/a de tienda), admin/* (AdminPanel, AdminUsuarios…)"]
         templates["components/templates/<br/>LayoutPrincipal, RutaProtegida, RequiereRol, RequiereAdmin"]
-        organisms["components/organisms/<br/>Menu, Footer, Telon, MaidsEscenario,<br/>GestionProductos, PerfilMaid"]
+        organisms["components/organisms/<br/>Menu (un menú por rol), Footer, Telon,<br/>GestionProductos, PerfilMaid"]
         molecules["components/molecules/<br/>ProductoCard, Field, CantidadInput, SubirImagen, Graficos,<br/>CatalogoEstado, MaidCard, Redes, EstadoServidor"]
         atoms["components/atoms/<br/>Boton, Insignia, Photo, PageTitle, Mensaje"]
     end
@@ -118,7 +121,7 @@ flowchart TB
     end
     subgraph Datos
         clients["clients/<br/>http.ts (único fetch), types.ts (Request/Response)<br/>api.ts, productos.ts, pedidos.ts, contacto.ts, admin.ts, vendedor.ts"]
-        utils["utils/<br/>carrito, validators, run, storage, auth, cognito, formato,<br/>roles, tratamiento, pago, dashboard, magia, imagen"]
+        utils["utils/<br/>carrito, validators, run, storage, auth, cognito, formato,<br/>roles, tratamiento, pago, dashboard, magia, imagen, visitas, adminVista"]
         config["config/entorno.ts<br/>(variables VITE_*)"]
     end
 
@@ -150,12 +153,12 @@ flowchart TB
 
 | Ruta | Página | Acceso |
 |---|---|---|
-| `/login`, `/register` | Entrada del teatro: telón + formularios | pública (sin barra lateral) |
-| `/`, `/historia`, `/maids`, `/eventos` | Comunidad | 🔒 `RutaProtegida` (sesión) |
-| `/productos`, `/productos/:codigo`, `/carrito`, `/contacto` | Catálogo, detalle, carrito, contacto | 🔒 sesión |
+| `/`, `/historia`, `/eventos` | Inicio (hasta el video), historia, eventos | pública |
+| `/login`, `/register` | Formularios | pública |
+| `/maids`, `/productos`, `/productos/:codigo`, `/carrito`, `/contacto` | Maids, merch de todas las tiendas, detalle, carrito, contacto | 🔒 `RutaProtegida` (sesión) |
 | `/checkout/:id`, `/mis-pedidos`, `/cuenta` | Pago simulado, mis pedidos, mi cuenta y perfil | 🔒 sesión |
-| `/vendedor`, `/vendedor/productos`, `/vendedor/ventas` | Dashboard, productos y pedidos de la tienda | 🔒 `RequiereRol`: Dueño/a o Admin |
-| `/admin`, `/admin/productos`, `/admin/mensajes` | Mantenedores | 🔒 `RequiereAdmin`: rol `Admin` |
+| `/vendedor`, `/vendedor/productos`, `/vendedor/ventas` | Dashboard de mi tienda, mis productos, mis ventas | 🔒 `RequiereRol`: Jefe/a de tienda |
+| `/admin`, `/admin/usuarios`, `/admin/productos`, `/admin/pedidos`, `/admin/mensajes` | Dashboard general, usuarios, productos, pedidos y mensajes de la plataforma | 🔒 `RequiereAdmin`: rol `Admin` |
 
 Sin sesión, cualquier ruta privada guarda el destino y redirige a `/login`; después de entrar vuelve ahí.
 
@@ -183,5 +186,5 @@ sequenceDiagram
     C->>B: GET /usuarios/mi (Bearer token)
     B-->>C: perfil con tratamiento y fotoPerfil
     L->>S: iniciarLocal(sesion: rol desde cognito:groups + trato + foto)
-    S-->>U: Menú saluda "Okaerinasaimase, Ojou-sama Carla" y muestra las opciones de su rol
+    S-->>U: Menú saluda "Okaerinasaimase, Ojou-sama Carla" y muestra "Mis compras", "Mi tienda" o "Administración" según el rol
 ```

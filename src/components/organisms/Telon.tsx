@@ -1,8 +1,8 @@
 // ORGANISMO Telon.tsx: el telón rosado del teatro que tapa la entrada antes de iniciar sesión.
 // Al tocarlo: suena un "tilín" mágico, caen estrellitas (canvas-confetti) y las cortinas
-// se recogen hacia los costados, dejando ver el formulario al centro.
+// se abren hacia los costados y salen de la pantalla, dejando ver la página de inicio.
 // Se abre UNA vez por visita (sessionStorage), así al ir de login a registro no se vuelve a cerrar.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { lluviaDeEstrellas, sonidoMagia } from "../../utils/magia";
 
 const CLAVE = "ssm_telon_abierto";
@@ -27,6 +27,13 @@ const CHISPAS = [
 
 const Telon = () => {
   const [abierto, setAbierto] = useState(yaAbierto);
+  // cuando termina la animación, el telón se quita del todo (así no tapa el menú ni la página)
+  const [oculto, setOculto] = useState(yaAbierto);
+  useEffect(() => {
+    if (!abierto || oculto) return;
+    const t = setTimeout(() => setOculto(true), 2100);
+    return () => clearTimeout(t);
+  }, [abierto, oculto]);
 
   const abrir = () => {
     if (abierto) return;
@@ -39,6 +46,8 @@ const Telon = () => {
       /* sin almacenamiento igual se abre */
     }
   };
+
+  if (oculto) return null;
 
   return (
     <div

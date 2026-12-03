@@ -87,25 +87,41 @@ describe("organismo Menu", () => {
     expect(screen.queryByRole("link", { name: "Nuestra Merch" })).toBeNull();
   });
 
-  it("cliente ve sus pedidos y la dueña ve su dashboard", () => {
+  it("sin sesión solo ve lo público: Inicio, Historia y Eventos", () => {
+    renderConProviders(<Menu />);
+    expect(screen.getByRole("link", { name: "Inicio" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Nuestra historia" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Eventos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Registrarme" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Maids" })).toBeNull();
+  });
+
+  it("cada rol ve un menú distinto: cliente, jefe/a de tienda y admin", () => {
     conSesion("Cliente");
     const { unmount } = renderConProviders(<Menu />);
     expect(screen.getByRole("link", { name: "Mis pedidos" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Dashboard" })).toBeNull();
+    expect(screen.getByRole("link", { name: /Carrito/ })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Dashboard de mi tienda" })).toBeNull();
     unmount();
     conSesion("Vendedor");
-    renderConProviders(<Menu />);
-    expect(screen.getByRole("link", { name: "Dashboard" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Productos" })).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "Pedidos" })).toBeInTheDocument();
-    expect(screen.queryByRole("link", { name: "Mis pedidos" })).toBeNull();
-    expect(screen.getByText("Dueño/a de la tienda")).toBeInTheDocument();
-  });
-
-  it("con sesión Admin muestra los mantenedores y permite cerrar sesión", async () => {
+    const otro = renderConProviders(<Menu />);
+    expect(screen.getByRole("link", { name: "Dashboard de mi tienda" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mis productos" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Mis ventas" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: /Carrito/ })).toBeNull();
+    expect(screen.getByText("Jefe/a de tienda")).toBeInTheDocument();
+    otro.unmount();
     conSesion("Admin");
     renderConProviders(<Menu />);
-    expect(screen.getByRole("link", { name: /Mantenedores/ })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Dashboard general" })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Usuarios" })).toBeInTheDocument();
+    expect(screen.queryByRole("link", { name: "Mis productos" })).toBeNull();
+  });
+
+  it("con sesión Admin muestra la administración y permite cerrar sesión", async () => {
+    conSesion("Admin");
+    renderConProviders(<Menu />);
+    expect(screen.getByText("Administración")).toBeInTheDocument();
     expect(screen.getByText("Administrador/a")).toBeInTheDocument();
     await userEvent.click(screen.getByRole("button", { name: "Cerrar sesión" }));
     expect(screen.getByRole("link", { name: "Iniciar sesión" })).toBeInTheDocument();

@@ -13,7 +13,12 @@ export interface Producto {
   tipo: string;
   imagen: string; // la foto está en public/imgs/
   destacado?: boolean; // si es true aparece en "Productos destacados" del inicio
+  vendedorNombre?: string | null; // la tienda (jefe/a de tienda) que lo vende; null = tienda oficial
 }
+
+// nombre de la tienda que vende un producto (los productos sin jefe/a son de la tienda oficial)
+export const TIENDA_OFICIAL = "Secret Sweet Maid (tienda oficial)";
+export const tiendaDe = (p: Pick<Producto, "vendedorNombre">): string => p.vendedorNombre || TIENDA_OFICIAL;
 
 // acá armé la lista del filtro para no escribir cada opción a mano en el <select>
 export const categorias = [

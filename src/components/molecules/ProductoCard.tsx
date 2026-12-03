@@ -7,6 +7,7 @@ import type { Producto } from "../../data/productos";
 import { formatearPrecio } from "../../utils/formato";
 import Boton from "../atoms/Boton";
 import Photo from "../atoms/Photo";
+import { tiendaDe } from "../../data/productos";
 
 interface ProductoCardProps {
   producto: Producto;
@@ -42,6 +43,7 @@ const ProductoCard = ({ producto, onAgregar }: ProductoCardProps) => {
       </Link>
       <h3 className="mb-1 text-base font-extrabold text-rosa-500">{producto.nombre}</h3>
       <p className="mb-2 text-sm">{producto.descripcion}</p>
+      <p className="mb-1 text-xs font-semibold text-ciruela">Tienda: {tiendaDe(producto)}</p>
       <p className="mb-1 text-lg font-extrabold text-rosa-500">{formatearPrecio(producto.precio)}</p>
       {stockBajo ? (
         <p className="mb-3 text-xs font-bold text-rose-700">¡Quedan pocas unidades! ({producto.stock})</p>

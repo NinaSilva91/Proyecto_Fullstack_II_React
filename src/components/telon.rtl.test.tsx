@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("canvas-confetti", () => {
@@ -23,9 +23,18 @@ describe("telón de la entrada", () => {
     expect(sessionStorage.getItem("ssm_telon_abierto")).toBe("1");
   });
 
-  it("si ya se abrió en esta visita, aparece abierto", () => {
+  it("si ya se abrió en esta visita, no aparece", () => {
     sessionStorage.setItem("ssm_telon_abierto", "1");
     render(<Telon />);
-    expect(screen.getByTestId("telon")).toHaveClass("telon-abierto");
+    expect(screen.queryByTestId("telon")).toBeNull();
+  });
+
+  it("después de la animación se quita del todo", () => {
+    vi.useFakeTimers();
+    render(<Telon />);
+    fireEvent.click(screen.getByRole("button", { name: "Abrir el telón" }));
+    act(() => vi.advanceTimersByTime(2200));
+    expect(screen.queryByTestId("telon")).toBeNull();
+    vi.useRealTimers();
   });
 });

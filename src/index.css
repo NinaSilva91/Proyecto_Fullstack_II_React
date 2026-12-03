@@ -111,14 +111,18 @@
   right: 0;
   transform-origin: right center;
 }
-/* abierto: la tela se recoge hacia los costados (se achica y se corre) */
+/* abierto: la tela se recoge hacia los costados y sale de la pantalla (así no tapa el menú) */
 .telon-abierto .telon-izq {
-  transform: translateX(-4%) scaleX(0.14);
+  transform: translateX(-105%) scaleX(0.3);
   animation: none;
 }
 .telon-abierto .telon-der {
-  transform: translateX(4%) scaleX(0.14);
+  transform: translateX(105%) scaleX(0.3);
   animation: none;
+}
+.telon-abierto .telon-cenefa,
+.telon-abierto .telon-encaje {
+  transform: translateY(-140%);
 }
 .telon-abierto .telon-cortina {
   pointer-events: none;
@@ -135,6 +139,7 @@
   background:
     repeating-linear-gradient(90deg, #d8346f 0, #ff6b9d 3%, #ff8fb1 5%, #d8346f 8%);
   box-shadow: 0 6px 18px rgba(110, 10, 50, 0.3);
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.25, 1) 0.4s;
   -webkit-mask: radial-gradient(circle at 50% 100%, transparent 26px, #000 27px) 0 0 / 60px 100% repeat-x;
   mask: radial-gradient(circle at 50% 100%, transparent 26px, #000 27px) 0 0 / 60px 100% repeat-x;
   z-index: 2;
@@ -148,6 +153,7 @@
   pointer-events: none;
   background: radial-gradient(circle, #fff 3px, transparent 4px) 0 0 / 14px 12px repeat-x;
   opacity: 0.9;
+  transition: transform 1.6s cubic-bezier(0.65, 0, 0.25, 1) 0.4s;
   z-index: 3;
 }
 /* botón del centro: corazón brillante que invita a tocar */

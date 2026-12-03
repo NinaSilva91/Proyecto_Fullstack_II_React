@@ -1,13 +1,12 @@
-// pages/vendedor/VendedorPanel.tsx: DASHBOARD de la dueña de la tienda (ruta /vendedor).
-// Muestra la información que ya existe (catálogo y pedidos) en tarjetas y gráficos,
+// pages/vendedor/VendedorPanel.tsx: DASHBOARD DE MI TIENDA del jefe/a de tienda (ruta /vendedor).
+// Muestra solo lo de SU tienda (sus productos y las ventas de sus productos) en tarjetas y gráficos,
 // y una PREDICCIÓN de cuánto podría ganar según cuántas unidades venda al día.
 import { useCallback, useState } from "react";
 import { Link } from "wouter";
 import PageTitle from "../../components/atoms/PageTitle";
 import Photo from "../../components/atoms/Photo";
 import { BarrasHorizontales, BarrasVerticales } from "../../components/molecules/Graficos";
-import { listarProductos } from "../../clients/productos";
-import { listarVentas } from "../../clients/vendedor";
+import { listarMisProductos, listarVentas } from "../../clients/vendedor";
 import type { ProductoResponse, VentaResponse } from "../../clients/types";
 import { useDatosRemotos } from "../../hooks/useDatosRemotos";
 import {
@@ -39,13 +38,13 @@ const Tarjeta = ({ titulo, valor, detalle }: { titulo: string; valor: string; de
 
 const VendedorPanel = () => {
   const cargar = useCallback(async (): Promise<Datos> => {
-    const [productos, ventas] = await Promise.all([listarProductos(), listarVentas()]);
+    const [productos, ventas] = await Promise.all([listarMisProductos(), listarVentas()]);
     return { productos, ventas };
   }, []);
   const { datos, cargando, error } = useDatosRemotos<Datos>(
     cargar,
     { productos: [], ventas: [] },
-    "El dashboard necesita el servidor de la tienda (modo demostración sin backend).",
+    "El dashboard necesita el servidor (modo demostración sin backend).",
   );
   const { productos, ventas } = datos;
 
@@ -64,7 +63,7 @@ const VendedorPanel = () => {
 
   return (
     <div className="mx-auto max-w-6xl">
-      <PageTitle subtitulo="Resumen de la tienda: ventas, catálogo y una predicción de ganancias.">Dashboard</PageTitle>
+      <PageTitle subtitulo="Ventas, ganancias y productos de tu tienda, con una predicción de ganancias.">Dashboard de mi tienda</PageTitle>
 
       {error && (
         <p role="alert" className="panel mb-4 border-rosa-400 font-semibold text-rosa-500">
@@ -169,10 +168,10 @@ const VendedorPanel = () => {
           )}
           <div className="mt-4 grid gap-2">
             <Link href="/vendedor/productos" className="boton-suave text-center no-underline">
-              Agregar o quitar productos
+              Agregar o quitar mis productos
             </Link>
             <Link href="/vendedor/ventas" className="boton-suave text-center no-underline">
-              Ver pedidos
+              Ver mis ventas
             </Link>
           </div>
         </section>

@@ -13,7 +13,9 @@ import RutaProtegida from "./components/templates/RutaProtegida";
 import { CarritoProvider } from "./contexts/CarritoContext";
 import { CatalogoProvider } from "./contexts/CatalogoContext";
 import { SesionProvider } from "./contexts/SesionContext";
-import Admin from "./pages/admin/Admin";
+import { useEffect } from "react";
+import AdminPanel from "./pages/admin/AdminPanel";
+import AdminUsuarios from "./pages/admin/AdminUsuarios";
 import AdminMensajes from "./pages/admin/AdminMensajes";
 import AdminProductos from "./pages/admin/AdminProductos";
 import Carrito from "./pages/carrito/Carrito";
@@ -33,6 +35,7 @@ import Register from "./pages/register/Register";
 import VendedorPanel from "./pages/vendedor/VendedorPanel";
 import VendedorProductos from "./pages/vendedor/VendedorProductos";
 import VendedorVentas from "./pages/vendedor/VendedorVentas";
+import { registrarVisita } from "./utils/visitas";
 
 // envuelve una página para que solo se vea con sesión iniciada
 const privada = (Pagina: () => React.JSX.Element) => () => (
@@ -43,7 +46,7 @@ const privada = (Pagina: () => React.JSX.Element) => () => (
 
 const soloVendedor = (Pagina: () => React.JSX.Element) => () => (
   <RutaProtegida>
-    <RequiereRol roles={["Vendedor", "Admin"]} titulo="Zona de la dueña de la tienda">
+    <RequiereRol roles={["Vendedor"]} titulo="Zona de jefes de tienda">
       <Pagina />
     </RequiereRol>
   </RutaProtegida>
@@ -51,10 +54,7 @@ const soloVendedor = (Pagina: () => React.JSX.Element) => () => (
 
 
 // se crean UNA sola vez (fuera del render) para que las páginas no se vuelvan a montar en cada cambio
-const HomeSegura = privada(Home);
-const HistoriaSegura = privada(Historia);
 const MaidsSegura = privada(Maids);
-const EventosSegura = privada(Eventos);
 const ProductosSegura = privada(Productos);
 const ProductoDetalleSegura = privada(ProductoDetalle);
 const CarritoSegura = privada(Carrito);
@@ -68,15 +68,15 @@ const VendedorVentasSegura = soloVendedor(VendedorVentas);
 
 export const Rutas = () => (
   <Switch>
-    {/* públicas: solo entrar o crear cuenta */}
+    {/* públicas: cualquiera las ve, aunque no tenga cuenta */}
+    <Route path="/" component={Home} />
+    <Route path="/historia" component={Historia} />
+    <Route path="/eventos" component={Eventos} />
     <Route path="/login" component={Login} />
     <Route path="/register" component={Register} />
 
-    {/* la tienda completa se ve DESPUÉS de iniciar sesión (sin sesión → /login y vuelve después) */}
-    <Route path="/" component={HomeSegura} />
-    <Route path="/historia" component={HistoriaSegura} />
+    {/* la tienda para comprar se ve DESPUÉS de iniciar sesión (sin sesión → /login y vuelve después) */}
     <Route path="/maids" component={MaidsSegura} />
-    <Route path="/eventos" component={EventosSegura} />
     <Route path="/productos" component={ProductosSegura} />
     <Route path="/productos/:codigo" component={ProductoDetalleSegura} />
     <Route path="/carrito" component={CarritoSegura} />
@@ -87,15 +87,25 @@ export const Rutas = () => (
     <Route path="/mis-pedidos" component={MisPedidosSegura} />
     <Route path="/checkout/:id" component={CheckoutSegura} />
 
-    {/* dueña de la tienda (y la admin): dashboard, productos y pedidos */}
+    {/* jefe/a de tienda: dashboard, productos y ventas de SU tienda */}
     <Route path="/vendedor" component={VendedorPanelSegura} />
     <Route path="/vendedor/productos" component={VendedorProductosSegura} />
     <Route path="/vendedor/ventas" component={VendedorVentasSegura} />
 
-    {/* seguras + rol Admin (los 2 mantenedores) */}
+    {/* seguras + rol Admin (dueña de la plataforma): dashboard general, usuarios, productos, pedidos y mensajes */}
     <Route path="/admin">
       <RequiereAdmin>
-        <Admin />
+        <AdminPanel />
+      </RequiereAdmin>
+    </Route>
+    <Route path="/admin/usuarios">
+      <RequiereAdmin>
+        <AdminUsuarios />
+      </RequiereAdmin>
+    </Route>
+    <Route path="/admin/pedidos">
+      <RequiereAdmin>
+        <VendedorVentas />
       </RequiereAdmin>
     </Route>
     <Route path="/admin/productos">
@@ -115,6 +125,10 @@ export const Rutas = () => (
 );
 
 function App() {
+  // cuenta UNA visita por pestaña del navegador (el admin la ve en su dashboard)
+  useEffect(() => {
+    void registrarVisita();
+  }, []);
   return (
     <Router>
       <SesionProvider>

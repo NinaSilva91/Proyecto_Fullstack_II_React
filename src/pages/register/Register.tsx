@@ -28,7 +28,7 @@ const vacio = {
 
 const tiposUsuario = [
   { valor: "cliente", etiqueta: "Cliente" },
-  { valor: "vendedor", etiqueta: "Dueño/a de la tienda" },
+  { valor: "vendedor", etiqueta: "Jefe/a de tienda (vendo mis productos)" },
 ];
 
 const Register = () => {

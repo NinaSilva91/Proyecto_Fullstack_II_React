@@ -16,7 +16,7 @@ describe("roles", () => {
     expect(rolDesdeRoles(undefined)).toBe("Cliente");
   });
   it("etiquetas y permisos", () => {
-    expect(etiquetaRol("Vendedor")).toBe("Dueño/a de la tienda");
+    expect(etiquetaRol("Vendedor")).toBe("Jefe/a de tienda");
     expect(etiquetaRol("Cliente")).toBe("Cliente");
     expect(puedeVender("Admin")).toBe(true);
     expect(puedeVender("Cliente")).toBe(false);

@@ -229,3 +229,43 @@ export interface EstadoMensajeRequest {
 export interface RespuestaMensajeRequest {
   respuesta: string;
 }
+
+// ---------- panel de la admin (GET /admin/resumen y /admin/usuarios) ----------
+export type TipoUsuario = "CLIENTE" | "VENDEDOR" | "ADMIN";
+
+export interface UsuarioAdminResponse {
+  id: string;
+  email: string;
+  nombre: string;
+  apellidos?: string | null;
+  roles: string[];
+  tipo: TipoUsuario;
+  tratamiento?: string | null;
+  comuna?: string | null;
+  fechaRegistro?: string | null; // null en cuentas creadas antes de guardar la fecha
+}
+
+export interface TiendaResumen {
+  vendedorId: string | null; // null = tienda oficial
+  nombre: string;
+  productos: number;
+  unidadesVendidas: number;
+  ingresos: number;
+}
+
+export interface ResumenAdminResponse {
+  clientes: number;
+  jefesDeTienda: number;
+  admins: number;
+  usuariosNuevos7Dias: number;
+  productos: number;
+  productosNuevos7Dias: number;
+  unidadesVendidas: number;
+  pedidos: number;
+  pedidosPagados: number;
+  ingresos: number;
+  visitasTotales: number;
+  visitasHoy: number;
+  visitasUltimos7Dias: { dia: string; cantidad: number }[];
+  tiendas: TiendaResumen[];
+}

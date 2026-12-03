@@ -31,6 +31,18 @@ beforeEach(() => {
     "GET /api/pedidos/mios": { body: { success: true, data: [pedido, { ...pedido, id: 8, estado: "PAGADO", metodoPago: "CREDITO", referenciaPago: "Crédito **** 4242" }] } },
     "GET /api/productos": { body: { success: true, data: [producto] } },
     "GET /api/health": { body: { success: true } },
+    "POST /api/visitas": { body: { success: true, data: 1 } },
+    "GET /api/admin/resumen": { body: { success: true, data: {
+      clientes: 5, jefesDeTienda: 2, admins: 1, usuariosNuevos7Dias: 3, productos: 31, productosNuevos7Dias: 2,
+      unidadesVendidas: 12, pedidos: 9, pedidosPagados: 7, ingresos: 45600, visitasTotales: 120, visitasHoy: 14,
+      visitasUltimos7Dias: [{ dia: "2026-12-02", cantidad: 10 }, { dia: "2026-12-03", cantidad: 14 }],
+      tiendas: [{ vendedorId: null, nombre: "Secret Sweet Maid (tienda oficial)", productos: 29, unidadesVendidas: 10, ingresos: 40600 },
+                { vendedorId: "u1", nombre: "Nina", productos: 2, unidadesVendidas: 2, ingresos: 5000 }] } } },
+    "GET /api/admin/usuarios": { body: { success: true, data: [
+      { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["VENDEDOR"], tipo: "VENDEDOR", tratamiento: "OJOU", comuna: "Santiago", fechaRegistro: "2026-12-01T12:00:00Z" },
+      { id: "u2", email: "carla@gmail.com", nombre: "Carla", apellidos: "Pérez", roles: ["CLIENTE"], tipo: "CLIENTE", tratamiento: "OJOU", comuna: "Maipú", fechaRegistro: null },
+      { id: "u3", email: "admin@duocuc.cl", nombre: "Admin", roles: ["Admin"], tipo: "ADMIN" },
+    ] } },
     "POST /api/auth/registro": { status: 201, body: { success: true, data: { id: "u2", email: "carla@gmail.com", nombre: "Carla Pérez", roles: ["CLIENTE"], requiereVerificacion: true } } },
     "GET /api/usuarios/mi": { body: { success: true, data: { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["CLIENTE"], tratamiento: "OKYAKU" } } },
     "PATCH /api/usuarios/perfil": { body: { success: true, data: { id: "u1", email: "nina@duoc.cl", nombre: "Nina", roles: ["CLIENTE"], tratamiento: "OJOU" } } },
@@ -73,7 +85,7 @@ describe("panel de vendedor", () => {
   it("un cliente no puede entrar al panel", () => {
     conSesion("Cliente");
     renderConProviders(app, { ruta: "/vendedor/productos" });
-    expect(screen.getByText("Zona de la dueña de la tienda")).toBeInTheDocument();
+    expect(screen.getByText("Zona de jefes de tienda")).toBeInTheDocument();
   });
 
   it("mis productos: lista, valida y publica con foto subida", async () => {
@@ -111,6 +123,60 @@ describe("panel de vendedor", () => {
     renderConProviders(app, { ruta: "/vendedor/ventas" });
     expect(await screen.findByText("ana@gmail.com")).toBeInTheDocument();
     expect(screen.getByText("2 × Llavero Nina")).toBeInTheDocument();
+  });
+});
+
+describe("admin: dashboard general y usuarios", () => {
+  it("muestra tiendas, usuarios por tipo y visitas", async () => {
+    conSesion("Admin");
+    renderConProviders(app, { ruta: "/admin" });
+    expect(await screen.findByText("Secret Sweet Maid (tienda oficial)")).toBeInTheDocument();
+    expect(screen.getByText("120")).toBeInTheDocument();
+    expect(screen.getByText("14 hoy")).toBeInTheDocument();
+    expect(screen.getByText("$45.600")).toBeInTheDocument();
+  });
+
+  it("lista los usuarios y los filtra por tipo y texto", async () => {
+    conSesion("Admin");
+    renderConProviders(app, { ruta: "/admin/usuarios" });
+    expect(await screen.findByText("carla@gmail.com")).toBeInTheDocument();
+    expect(screen.getByText("3 de 3")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Tipo:"), "VENDEDOR");
+    expect(screen.getByText("1 de 3")).toBeInTheDocument();
+    expect(screen.queryByText("carla@gmail.com")).toBeNull();
+    await userEvent.selectOptions(screen.getByLabelText("Tipo:"), "TODOS");
+    await userEvent.type(screen.getByLabelText("Buscar por nombre o correo"), "pérez");
+    expect(screen.getByText("1 de 3")).toBeInTheDocument();
+    expect(screen.getByText("Antes del registro de fechas")).toBeInTheDocument();
+  });
+
+  it("un jefe de tienda no entra al panel de admin", () => {
+    conSesion("Vendedor");
+    renderConProviders(app, { ruta: "/admin/usuarios" });
+    expect(screen.queryByText("Usuarios", { selector: "h2" })).toBeNull();
+  });
+});
+
+describe("páginas públicas", () => {
+  it("sin sesión se ven Inicio y Eventos, pero la merch pide iniciar sesión", async () => {
+    localStorage.clear();
+    sessionStorage.setItem("ssm_telon_abierto", "1");
+    const { unmount } = renderConProviders(app, { ruta: "/" });
+    expect(screen.getByText("Bienvenida a Secret Sweet Maid")).toBeInTheDocument();
+    expect(screen.queryByText("Productos destacados")).toBeNull();
+    unmount();
+    renderConProviders(app, { ruta: "/productos" });
+    expect(await screen.findByRole("heading", { name: "Iniciar sesión" })).toBeInTheDocument();
+  });
+
+  it("la merch se puede filtrar por tienda", async () => {
+    conSesion("Cliente");
+    rutas["GET /api/productos"] = { body: { success: true, data: [producto, { ...producto, codigo: "X2", nombre: "Sticker oficial", vendedorId: null, vendedorNombre: null }] } };
+    renderConProviders(app, { ruta: "/productos" });
+    expect(await screen.findByText("Sticker oficial")).toBeInTheDocument();
+    await userEvent.selectOptions(screen.getByLabelText("Tienda:"), "Nina");
+    expect(screen.queryByText("Sticker oficial")).toBeNull();
+    expect(screen.getByText("Llavero Nina")).toBeInTheDocument();
   });
 });
 
