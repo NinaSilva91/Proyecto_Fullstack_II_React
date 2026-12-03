@@ -51,8 +51,11 @@ public class AuthService {
         String email = req.getEmail();
         String password = req.getPassword();
         String nombre = req.getNombre();
-        Set<String> roles = req.getRoles();
-        boolean tieneRoles = roles != null && !roles.isEmpty();
+        // desde la página solo se puede ser CLIENTE o VENDEDOR (jefe/a de tienda).
+        // Las cuentas Admin se crean directamente en Cognito.
+        Set<String> roles = Roles.permitidosEnRegistro(req.getRoles());
+        boolean tieneRoles = !roles.isEmpty();
+        String nombreTienda = Roles.validarTienda(roles, req.getNombreTienda(), usuarioRepository, null);
 
         // 1. Registro en Cognito
         SignUpRequest.Builder signUpBuilder = SignUpRequest.builder()
@@ -110,6 +113,7 @@ public class AuthService {
         usuarioLocal.setComuna(trimOrNull(req.getComuna()));
         usuarioLocal.setDireccion(trimOrNull(req.getDireccion()));
         usuarioLocal.setTratamiento(Tratamiento.normalizar(req.getTratamiento()));
+        usuarioLocal.setNombreTienda(nombreTienda);
 
         Usuario saved = usuarioRepository.save(usuarioLocal);
 
@@ -129,6 +133,7 @@ public class AuthService {
                 .comuna(saved.getComuna())
                 .direccion(saved.getDireccion())
                 .tratamiento(saved.getTratamiento())
+                .nombreTienda(saved.getNombreTienda())
                 .build();
     }
 

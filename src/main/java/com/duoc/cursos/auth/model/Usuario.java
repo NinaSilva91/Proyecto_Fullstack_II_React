@@ -59,6 +59,10 @@ public class Usuario {
     @Column(name = "foto_perfil", length = 255)
     private String fotoPerfil;
 
+    // solo para jefes/as de tienda: el nombre de SU tienda (único: 1 jefe/a = 1 tienda)
+    @Column(name = "nombre_tienda", length = 60, unique = true)
+    private String nombreTienda;
+
     // cuándo se registró (las cuentas antiguas quedan en null)
     @Column(name = "fecha_registro", updatable = false)
     private java.time.Instant fechaRegistro;

@@ -31,7 +31,7 @@ public class UsuarioActual {
         this.usuarioRepository = usuarioRepository;
     }
 
-    public record Datos(String id, String email, String nombre, Set<String> roles) {
+    public record Datos(String id, String email, String nombre, Set<String> roles, String tienda) {
         public boolean esAdmin() {
             return roles.contains(ADMIN);
         }
@@ -53,12 +53,26 @@ public class UsuarioActual {
             grupos.forEach(g -> roles.add(g.toUpperCase(Locale.ROOT)));
         }
         Usuario usuario = usuarioRepository.findById(jwt.getSubject()).orElse(null);
-        if (usuario != null && usuario.getRoles() != null) {
-            usuario.getRoles().forEach(r -> roles.add(r.toUpperCase(Locale.ROOT)));
+        if (usuario != null) {
+            // Cognito manda: si el token trae grupos y la base guarda otros (por ejemplo, la admin
+            // cambió el rol en Cognito), la base se actualiza para que las listas muestren el tipo correcto
+            if (!roles.isEmpty() && !roles.equals(mayusculas(usuario.getRoles()))) {
+                usuario.setRoles(new HashSet<>(roles));
+                usuarioRepository.save(usuario);
+            } else if (roles.isEmpty()) {
+                roles.addAll(mayusculas(usuario.getRoles()));
+            }
         }
         String email = usuario != null ? usuario.getEmail() : jwt.getClaimAsString("email");
         String nombre = usuario != null ? usuario.getNombre() : null;
-        return new Datos(jwt.getSubject(), email, nombre, roles);
+        String tienda = usuario != null ? usuario.getNombreTienda() : null;
+        return new Datos(jwt.getSubject(), email, nombre, roles, tienda);
+    }
+
+    private static Set<String> mayusculas(Set<String> valores) {
+        Set<String> r = new HashSet<>();
+        if (valores != null) valores.forEach(v -> r.add(v.toUpperCase(Locale.ROOT)));
+        return r;
     }
 
     /** Lanza 403 si la persona no es Admin. */

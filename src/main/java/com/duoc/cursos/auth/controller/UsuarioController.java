@@ -139,6 +139,7 @@ public class UsuarioController {
                 .direccion(usuario.getDireccion())
                 .tratamiento(usuario.getTratamiento())
                 .fotoPerfil(usuario.getFotoPerfil())
+                .nombreTienda(usuario.getNombreTienda())
                 .build();
     }
 

@@ -12,7 +12,28 @@ public final class AdminDtos {
     }
 
     public record UsuarioFila(String id, String email, String nombre, String apellidos, Set<String> roles,
-                              String tipo, String tratamiento, String comuna, Instant fechaRegistro) {
+                              String tipo, String tratamiento, String comuna, String nombreTienda, Instant fechaRegistro) {
+    }
+
+    /** POST /api/admin/usuarios: la admin crea una cuenta de cliente o de jefe/a de tienda. */
+    public record CrearUsuario(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Email String email,
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 100) String nombre,
+            @jakarta.validation.constraints.Size(max = 100) String apellidos,
+            @jakarta.validation.constraints.NotBlank String tipo,
+            @jakarta.validation.constraints.Size(max = 60) String nombreTienda,
+            @jakarta.validation.constraints.Size(max = 20) String tratamiento,
+            @jakarta.validation.constraints.Size(max = 50) String comuna) {
+    }
+
+    /** PUT /api/admin/usuarios/{id}: cambia datos, el tipo (cliente ↔ jefe/a) y el nombre de la tienda. */
+    public record EditarUsuario(
+            @jakarta.validation.constraints.NotBlank @jakarta.validation.constraints.Size(max = 100) String nombre,
+            @jakarta.validation.constraints.Size(max = 100) String apellidos,
+            @jakarta.validation.constraints.NotBlank String tipo,
+            @jakarta.validation.constraints.Size(max = 60) String nombreTienda,
+            @jakarta.validation.constraints.Size(max = 20) String tratamiento,
+            @jakarta.validation.constraints.Size(max = 50) String comuna) {
     }
 
     /** Una tienda = un jefe/a de tienda (rol VENDEDOR). Los productos sin vendedor son de la tienda oficial. */

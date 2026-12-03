@@ -62,6 +62,13 @@ public class PedidoController {
         return ResponseEntity.ok(ApiResponse.ok(pedidoService.ventas(quien.id(), quien.esAdmin())));
     }
 
+    // "Mis clientes": quién le compró al jefe/a de tienda (la admin ve los de todas las tiendas)
+    @GetMapping("/clientes")
+    public ResponseEntity<ApiResponse<List<com.duoc.cursos.pedidos.dto.ClienteTiendaResponse>>> clientes(@AuthenticationPrincipal Jwt jwt) {
+        UsuarioActual.Datos quien = usuarioActual.exigirAdminOVendedor(jwt);
+        return ResponseEntity.ok(ApiResponse.ok(pedidoService.clientes(quien.id(), quien.esAdmin())));
+    }
+
     @GetMapping("/mios")
     public ResponseEntity<ApiResponse<List<PedidoResponse>>> listarMios(@AuthenticationPrincipal Jwt jwt) {
         return ResponseEntity.ok(ApiResponse.ok(pedidoService.listarDelUsuario(jwt.getSubject())));

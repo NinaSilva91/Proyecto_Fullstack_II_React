@@ -56,7 +56,8 @@ public class ProductoService {
         // si lo crea un vendedor, el producto queda a su nombre; si lo crea la admin, es de la tienda
         if (!quien.esAdmin()) {
             producto.setVendedorId(quien.id());
-            producto.setVendedorNombre(quien.nombre() != null ? quien.nombre() : quien.email());
+            producto.setVendedorNombre(quien.tienda() != null ? quien.tienda()
+                    : (quien.nombre() != null ? quien.nombre() : quien.email()));
             producto.setDestacado(false); // solo la admin decide qué se destaca en el inicio
         }
         return aResponse(productoRepository.save(producto));

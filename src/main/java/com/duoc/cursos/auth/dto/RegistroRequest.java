@@ -38,6 +38,10 @@ public class RegistroRequest {
     @Size(max = 20)
     private String tratamiento;
 
+    // obligatorio si se registra como jefe/a de tienda (rol VENDEDOR); debe ser único
+    @Size(max = 60)
+    private String nombreTienda;
+
     @Size(max = 50)
     private String region;
 

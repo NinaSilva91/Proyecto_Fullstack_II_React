@@ -26,6 +26,7 @@ public class PedidoService {
 
     private final PedidoRepository pedidoRepository;
     private final ProductoRepository productoRepository;
+    private final com.duoc.cursos.auth.repository.UsuarioRepository usuarioRepository;
 
     /**
      * Crea el pedido del carrito: valida stock, descuenta unidades y calcula el
@@ -142,6 +143,41 @@ public class PedidoService {
             int total = lineas.stream().mapToInt(l -> l.precioUnitario() * l.cantidad()).sum();
             return new VentaResponse(p.getId(), p.getFecha(), p.getEstado(), p.getUsuarioEmail(), lineas, total);
         }).toList();
+    }
+
+    /** Clientes que compraron productos de la tienda (o de todas, si es la admin). */
+    @Transactional(readOnly = true)
+    public List<com.duoc.cursos.pedidos.dto.ClienteTiendaResponse> clientes(String vendedorId, boolean esAdmin) {
+        List<Pedido> pedidos = esAdmin
+                ? pedidoRepository.findAllByOrderByFechaDesc()
+                : pedidoRepository.findDistinctByLineasVendedorIdOrderByFechaDesc(vendedorId);
+        // usuarioId -> [pedidos, pagados, unidades, total]; y la fecha más reciente
+        java.util.Map<String, int[]> numeros = new LinkedHashMap<>();
+        java.util.Map<String, Instant> ultima = new java.util.HashMap<>();
+        java.util.Map<String, String> correo = new java.util.HashMap<>();
+        for (Pedido p : pedidos) {
+            int[] n = numeros.computeIfAbsent(p.getUsuarioId(), k -> new int[4]);
+            boolean pagado = Pedido.ESTADO_PAGADO.equals(p.getEstado());
+            n[0]++;
+            if (pagado) n[1]++;
+            for (ItemPedido l : p.getLineas()) {
+                if (!esAdmin && !vendedorId.equals(l.getVendedorId())) continue;
+                n[2] += l.getCantidad();
+                if (pagado) n[3] += l.getPrecioUnitario() * l.getCantidad();
+            }
+            ultima.merge(p.getUsuarioId(), p.getFecha(), (a, b) -> a.isAfter(b) ? a : b);
+            correo.putIfAbsent(p.getUsuarioId(), p.getUsuarioEmail());
+        }
+        List<com.duoc.cursos.pedidos.dto.ClienteTiendaResponse> lista = new java.util.ArrayList<>();
+        numeros.forEach((id, n) -> {
+            var u = usuarioRepository.findById(id).orElse(null);
+            String nombre = u == null ? "(cuenta eliminada)"
+                    : (u.getNombre() + (u.getApellidos() != null ? " " + u.getApellidos() : ""));
+            lista.add(new com.duoc.cursos.pedidos.dto.ClienteTiendaResponse(id, nombre,
+                    u != null ? u.getEmail() : correo.get(id), n[0], n[1], n[2], n[3], ultima.get(id)));
+        });
+        lista.sort(java.util.Comparator.comparingInt(com.duoc.cursos.pedidos.dto.ClienteTiendaResponse::totalPagado).reversed());
+        return lista;
     }
 
     static boolean luhnValido(String numero) {
