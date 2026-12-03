@@ -98,7 +98,7 @@ Leyenda: ✅ implementado y probado · 🟡 implementado con limitaciones · ⬜
 ### CU01 — Mirar la página sin cuenta
 - **Actor:** Visitante.
 - **Flujo principal:** abre la página → aparece el telón → lo toca → se abre y ve el Inicio (hasta el video) → navega a Nuestra historia o Eventos.
-- **Alternativo:** intenta ver la merch → la página lo manda a Iniciar sesión y, después de entrar, lo devuelve a la merch.
+- **Alternativo:** intenta ver la merch → la página lo manda a Iniciar sesión; después de entrar va al **Inicio**.
 
 ### CU02 — Registrarse
 - **Actor:** Visitante.
@@ -108,7 +108,7 @@ Leyenda: ✅ implementado y probado · 🟡 implementado con limitaciones · ⬜
 
 ### CU03 — Iniciar sesión
 - **Actor:** Visitante.
-- **Flujo principal:** correo y contraseña → `POST /auth/login` → tokens → la web lee el rol (`cognito:groups`) y el perfil (`GET /usuarios/mi`) → saluda con el trato → el cliente va al inicio, el jefe/a de tienda a su dashboard y la admin al dashboard general.
+- **Flujo principal:** correo y contraseña → `POST /auth/login` → tokens → la web lee el rol (`cognito:groups`) y el perfil (`GET /usuarios/mi`) → saluda (a los clientes, con su trato) → **todos los roles van al Inicio de la página**; desde ahí cada uno usa su sección del menú.
 
 ### CU04 — Comprar y pagar
 - **Actor:** Cliente.

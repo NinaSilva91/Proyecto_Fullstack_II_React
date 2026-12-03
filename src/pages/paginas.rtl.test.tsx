@@ -22,7 +22,7 @@ describe("Login", () => {
     expect(screen.getByText("El correo es obligatorio.")).toBeInTheDocument();
   });
 
-  it("admin de prueba entra y vuelve a la página segura que pidió", async () => {
+  it("admin de prueba entra y SIEMPRE va al inicio, aunque haya pedido otra página", async () => {
     vi.useFakeTimers({ shouldAdvanceTime: true });
     const { historial } = renderConProviders(app, { ruta: "/cuenta" });
     // /cuenta sin sesión → redirige al login
@@ -34,7 +34,7 @@ describe("Login", () => {
     await act(async () => {
       vi.advanceTimersByTime(1000);
     });
-    expect(historial.at(-1)).toBe("/cuenta");
+    expect(historial.at(-1)).toBe("/");
     vi.useRealTimers();
   });
 });

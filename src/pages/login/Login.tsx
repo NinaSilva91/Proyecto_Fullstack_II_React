@@ -91,9 +91,10 @@ const Login = () => {
       tipo: "exito",
       texto: bienvenida(sesion),
     });
-    // si venía de una página segura (ej: /cuenta) vuelvo ahí; si no, el vendedor va a su panel y el resto al inicio
-    const destino = leerYBorrarDestinoTrasLogin() ?? (sesion.rol === "Vendedor" ? "/vendedor" : sesion.rol === "Admin" ? "/admin" : "/");
-    temporizador.current = setTimeout(() => irA(destino), 900); // espero un poquito para que se alcance a leer el mensaje
+    // al iniciar sesión SIEMPRE se va al inicio de la página (cualquier rol).
+    // Borro el destino que haya guardado una página segura para que no quede pendiente.
+    leerYBorrarDestinoTrasLogin();
+    temporizador.current = setTimeout(() => irA("/"), 900); // espero un poquito para que se alcance a leer el mensaje
   };
 
   const handleSubmit = async (evento: FormEvent<HTMLFormElement>) => {
