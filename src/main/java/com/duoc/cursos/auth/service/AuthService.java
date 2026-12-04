@@ -23,6 +23,8 @@ import java.util.Set;
 @Service
 public class AuthService {
 
+    private static final String SESION_REQUIERE_NOMBRE = "nombre-requerido:";
+
     private final CognitoIdentityProviderClient cognitoClient;
     private final UsuarioRepository usuarioRepository;
 
@@ -196,7 +198,15 @@ public class AuthService {
 
         // Usuario con contraseña temporal: no hay tokens, hay un challenge por resolver
         if (authResponse.challengeName() != null) {
-            return buildChallengeResponse(authResponse.challengeName().toString(), authResponse.session());
+            String session = authResponse.session();
+            if (authResponse.challengeName() == ChallengeNameType.NEW_PASSWORD_REQUIRED) {
+                String requeridos = authResponse.challengeParameters().getOrDefault("requiredAttributes", "");
+                if (session != null && (requeridos.contains("\"userAttributes.name\"") || requeridos.contains("\"name\""))) {
+                    // La sesión es opaca para el frontend; conserva esta indicación hasta activar la cuenta.
+                    session = SESION_REQUIERE_NOMBRE + session;
+                }
+            }
+            return buildChallengeResponse(authResponse.challengeName().toString(), session);
         }
         return buildTokenResponse(authResponse.authenticationResult());
     }
@@ -213,10 +223,11 @@ public class AuthService {
         if (clientSecret != null && !clientSecret.isBlank()) {
             challengeResponses.put("SECRET_HASH", generateSecretHash(email));
         }
-        // Si el User Pool exige el atributo "name" y el usuario no lo tiene,
-        // Cognito rechaza el challenge con "Invalid attributes given, name is missing".
-        // El frontend lo recolecta en el formulario de activación y lo enviamos acá
-        if (nombre != null && !nombre.isBlank()) {
+        // Solo usamos el correo cuando Cognito pidió el nombre faltante, sin cambiar nombres existentes.
+        if (session.startsWith(SESION_REQUIERE_NOMBRE)) {
+            session = session.substring(SESION_REQUIERE_NOMBRE.length());
+            challengeResponses.put("userAttributes.name", nombre == null || nombre.isBlank() ? email : nombre);
+        } else if (nombre != null && !nombre.isBlank()) {
             challengeResponses.put("userAttributes.name", nombre);
         }
 

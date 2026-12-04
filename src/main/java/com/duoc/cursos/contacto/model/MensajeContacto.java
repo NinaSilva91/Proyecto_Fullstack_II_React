@@ -33,4 +33,13 @@ public class MensajeContacto {
 
     @Column(nullable = false)
     private Instant fecha = Instant.now();
+
+    // Nullable para conservar los mensajes guardados antes de incorporar la bandeja.
+    @Column(length = 20)
+    private String estado;
+
+    @Column(length = 2000)
+    private String respuesta;
+
+    private Instant fechaRespuesta;
 }
