@@ -1,7 +1,7 @@
 // PÁGINA: MAIDS (ruta "/maids")
 // Muestra una tarjeta por cada maid (datos en data/maids.ts) con un botón que lleva a su merch.
-import MaidCard from "../../components/maid-card/MaidCard";
-import PageTitle from "../../components/page-title/PageTitle";
+import MaidCard from "../../components/molecules/MaidCard";
+import PageTitle from "../../components/atoms/PageTitle";
 import { maids } from "../../data/maids";
 
 const Maids = () => (

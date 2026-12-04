@@ -6,9 +6,9 @@
 //  - cambiar estado (NUEVO ←→ LEIDO) y eliminar (con confirmación)
 // Requiere sesión de Admin (App.tsx lo envuelve con RequiereAdmin).
 import { useCallback, useEffect, useState, Fragment } from "react";
-import PageTitle from "../../components/page-title/PageTitle";
-import { listarMensajes, cambiarEstadoMensaje, eliminarMensaje, enviarRespuesta as guardarRespuestaApi, type MensajeContactoAdmin } from "../../services/admin";
-import { ApiError } from "../../services/api";
+import PageTitle from "../../components/atoms/PageTitle";
+import { listarMensajes, cambiarEstadoMensaje, eliminarMensaje, enviarRespuesta as guardarRespuestaApi, type MensajeContactoAdmin } from "../../clients/admin";
+import { ApiError } from "../../clients/api";
 
 // fecha bonita: 03/11/2026 14:22 (el backend manda ISO con hora UTC)
 const formatearFechaMensaje = (iso: string): string => {

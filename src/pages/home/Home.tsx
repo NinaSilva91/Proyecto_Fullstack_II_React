@@ -1,19 +1,9 @@
-// PÁGINA: INICIO (ruta "/")  <- mi index.html de antes
-// Acá muestro: la bienvenida, la foto de portada, el video de la última presentación
-// y los productos destacados.
+// PÁGINA: INICIO (ruta "/")  <- mi index.html de antes. Es PÚBLICA: la ve cualquiera, con o sin cuenta.
+// Acá muestro: la bienvenida, la foto de portada, los accesos a la comunidad y el video de
+// la última presentación. La página termina en el video (la merch se ve en "Nuestra Merch").
 import { Link } from "wouter";
-import CatalogoEstado from "../../components/catalogo-estado/CatalogoEstado";
-import PageTitle from "../../components/page-title/PageTitle";
-import Photo from "../../components/photo/Photo";
-import ProductoCard from "../../components/producto-card/ProductoCard";
-import type { Producto } from "../../data/productos";
-
-interface HomeProps {
-  onAgregar: (producto: Producto) => void;
-  productos: Producto[]; // catálogo que llega por props desde App.tsx (backend o lista local)
-  cargando: boolean;
-  error: string;
-}
+import PageTitle from "../../components/atoms/PageTitle";
+import Photo from "../../components/atoms/Photo";
 
 // acá puse los 3 accesos a las páginas de la comunidad; si agrego otra, solo sumo una línea
 const accesos = [
@@ -22,9 +12,7 @@ const accesos = [
   { href: "/eventos", titulo: "Eventos", texto: "Nuestras participaciones internacionales." },
 ];
 
-const Home = ({ onAgregar, productos, cargando, error }: HomeProps) => {
-  // acá saco los productos que el backend marca como destacados
-  const destacados = productos.filter((p) => p.destacado);
+const Home = () => {
   return (
     <div className="mx-auto max-w-6xl">
       {/* ---------- Bienvenida ---------- */}
@@ -91,23 +79,6 @@ const Home = ({ onAgregar, productos, cargando, error }: HomeProps) => {
             ▶
           </span>
         </a>
-      </section>
-
-      {/* ---------- Productos destacados ---------- */}
-      <section className="mt-8">
-        <PageTitle subtitulo="Lo más lindo de nuestra tienda">Productos destacados</PageTitle>
-        <CatalogoEstado
-          cargando={cargando}
-          error={error}
-          vacio={!cargando && !error && destacados.length === 0}
-        />
-        {destacados.length > 0 && (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {destacados.map((producto) => (
-              <ProductoCard key={producto.codigo} producto={producto} onAgregar={onAgregar} />
-            ))}
-          </div>
-        )}
       </section>
     </div>
   );

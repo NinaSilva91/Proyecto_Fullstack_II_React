@@ -1,6 +1,7 @@
 // cognito.ts: acá puse las funciones "chicas" que usa el inicio de sesión con Amazon Cognito.
 // Son funciones puras (no tocan el navegador), por eso las puedo probar con vitest.
 import type { Sesion } from "./storage";
+import { rolDesdeRoles } from "./roles";
 
 // "local" = todo en LocalStorage (modo por defecto, no necesita internet ni AWS)
 // "cognito" = el login lo hace Amazon Cognito (OIDC) y se activa solo si hay variables de entorno
@@ -29,7 +30,7 @@ export const sesionDesdePerfil = (perfil: PerfilCognito): Sesion => {
   return {
     nombre: comoTexto(perfil.name) || correo.split("@")[0] || "Invitada/o",
     correo,
-    rol: grupos.includes("Admin") ? "Admin" : "Cliente",
+    rol: rolDesdeRoles(grupos),
   };
 };
 

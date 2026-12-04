@@ -7,6 +7,13 @@ import { Router } from "wouter";
 import { describe, expect, it, vi } from "vitest";
 
 vi.stubGlobal("window", { location: { origin: "http://localhost:5173" } });
+// la tienda solo se ve con sesión: dejo una sesión de cliente guardada
+const sesion = JSON.stringify({ nombre: "Nina", correo: "nina@duocuc.cl", rol: "Cliente" });
+vi.stubGlobal("localStorage", {
+  getItem: (clave: string) => (clave === "ssm_sesion" ? sesion : null),
+  setItem: () => {},
+  removeItem: () => {},
+});
 
 const casos: [string, string, string][] = [
   ["/", "", "Nuestra historia"],
@@ -15,7 +22,8 @@ const casos: [string, string, string][] = [
   ["/eventos", "", "Tokyo Maid Expo"],
   ["/productos", "", "Nuestra Merch"],
   ["/login", "", "Iniciar sesión"],
-  ["/cuenta", "", "Iniciar sesión"], // sin sesión, mi cuenta muestra el login
+  ["/cuenta", "", "Mi cuenta"],
+  ["/mis-pedidos", "", "Mis pedidos"],
   ["/register", "", "Crear cuenta nueva"],
   ["/contacto", "", "Síguenos"],
   ["/carrito", "", "carrito"],
