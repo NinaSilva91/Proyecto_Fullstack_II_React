@@ -1,6 +1,6 @@
 // PÁGINA: EVENTOS (ruta "/eventos")
 // Lista las participaciones de la comunidad (datos en data/eventos.ts).
-import PageTitle from "../../components/page-title/PageTitle";
+import PageTitle from "../../components/atoms/PageTitle";
 import { eventos } from "../../data/eventos";
 
 const Eventos = () => (

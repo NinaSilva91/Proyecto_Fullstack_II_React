@@ -6,31 +6,53 @@
 // este login muestra el paso extra. Sin backend, queda la demo local de antes.
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
-import api, { type LoginCredentials } from "../../services/api";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
+import { useSesionContext } from "../../hooks/useSesionContext";
+import api, { type LoginCredentials } from "../../clients/api";
 import { entorno } from "../../config/entorno";
 import { iniciarSesion } from "../../utils/auth";
-import { guardarSesion, leerYBorrarCuentaCreada, type Sesion } from "../../utils/storage";
+import { guardarSesion, leerYBorrarCuentaCreada, leerYBorrarDestinoTrasLogin, type Sesion } from "../../utils/storage";
+import { rolDesdeRoles } from "../../utils/roles";
+import { normalizarTratamiento, saludoMaid } from "../../utils/tratamiento";
 import { hayErrores, validarCorreo, validarPassword } from "../../utils/validators";
 
-interface LoginProps {
-  onLogin: (sesion: Sesion) => void; // función que viene de App.tsx (useSesion.iniciarLocal)
-}
-
-// arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend
-const sesionDesdeApi = (correo: string): Sesion => {
+// arma mi Sesion (la misma del menú/carrito) desde el usuario del token del backend.
+// El rol sale de los grupos de Cognito del token; si el token no trae grupos,
+// le pregunto al backend (/usuarios/mi), que guarda el rol elegido al registrarse.
+const sesionDesdeApi = async (correo: string): Promise<Sesion> => {
   const usuario = api.getCurrentUser();
-  const esAdmin = usuario?.roles?.some((r) => r.toLowerCase() === "admin") ?? false;
+  let roles = usuario?.roles ?? [];
+  let perfil: Awaited<ReturnType<typeof api.miPerfil>> | null = null;
+  try {
+    // del perfil saco el tratamiento (Ojou-sama, Goshujin-sama...) y la foto
+    perfil = await api.miPerfil();
+    if (roles.length === 0) roles = perfil.roles ?? [];
+  } catch {
+    /* si falla, queda como Cliente y Okyaku-sama */
+  }
   return {
-    nombre: usuario?.nombre?.trim() || correo.split("@")[0],
+    nombre: usuario?.nombre?.trim() || perfil?.nombre?.trim() || correo.split("@")[0],
     correo,
-    rol: esAdmin ? "Admin" : "Cliente",
+    rol: rolDesdeRoles(roles),
+    tratamiento: normalizarTratamiento(perfil?.tratamiento),
+    foto: perfil?.fotoPerfil ?? undefined,
+    tienda: perfil?.nombreTienda ?? undefined,
   };
 };
 
-const Login = ({ onLogin }: LoginProps) => {
+// en un maid café se recibe con "Okaerinasaimase" (bienvenida/o a casa)
+const bienvenida = (sesion: Sesion): string =>
+  sesion.rol === "Admin"
+    ? "¡Bienvenida/o administrador/a!"
+    : sesion.rol === "Vendedor"
+      ? `¡Hola, ${sesion.nombre}! Ya puedes revisar tu tienda.`
+      : `Okaerinasaimase, ${saludoMaid(sesion.nombre, sesion.tratamiento)}.`;
+
+const Login = () => {
+  // al entrar le aviso al SesionContext quién inició sesión
+  const { iniciarLocal: onLogin } = useSesionContext();
   const [correo, setCorreo] = useState("");
   const [clave, setClave] = useState("");
   const [claveNueva, setClaveNueva] = useState("");
@@ -61,16 +83,17 @@ const Login = ({ onLogin }: LoginProps) => {
   // MODO LOCAL (demo): sin backend configurado, la sesión queda en el navegador
   const demoLocal = !entorno.apiUrl;
 
-  const terminarSesion = (correoLimpio: string) => {
-    const sesion = demoLocal
-      ? iniciarSesion(correoLimpio, clave)
-      : sesionDesdeApi(correoLimpio);
+  const terminarSesion = async (correoLimpio: string) => {
+    const sesion = demoLocal ? iniciarSesion(correoLimpio, clave) : await sesionDesdeApi(correoLimpio);
     guardarSesion(sesion);
     onLogin(sesion); // le aviso a App.tsx quién entró
     setMensaje({
       tipo: "exito",
-      texto: sesion.rol === "Admin" ? "¡Bienvenida/o administrador/a!" : "¡Bienvenida/o a Secret Sweet Maid!",
+      texto: bienvenida(sesion),
     });
+    // al iniciar sesión SIEMPRE se va al inicio de la página (cualquier rol).
+    // Borro el destino que haya guardado una página segura para que no quede pendiente.
+    leerYBorrarDestinoTrasLogin();
     temporizador.current = setTimeout(() => irA("/"), 900); // espero un poquito para que se alcance a leer el mensaje
   };
 
@@ -86,7 +109,7 @@ const Login = ({ onLogin }: LoginProps) => {
 
     // demo local sin backend: entra directo
     if (demoLocal) {
-      terminarSesion(correo.trim());
+      await terminarSesion(correo.trim());
       return;
     }
 
@@ -102,7 +125,7 @@ const Login = ({ onLogin }: LoginProps) => {
         return;
       }
 
-      terminarSesion(correo.trim());
+      await terminarSesion(correo.trim());
     } catch (problema) {
       // si la cuenta no está verificada, muestro el paso del código que Cognito mandó al correo
       if (problema instanceof Error && problema.message.toLowerCase().includes("sin verificar")) {
@@ -160,7 +183,7 @@ const Login = ({ onLogin }: LoginProps) => {
     setEnviando(true);
     try {
       await api.completarNuevaContrasena(sesionPendiente?.email ?? correo.trim(), sesionPendiente?.session, claveNueva);
-      terminarSesion(sesionPendiente?.email ?? correo.trim());
+      await terminarSesion(sesionPendiente?.email ?? correo.trim());
     } catch (problema) {
       setMensaje({ tipo: "fallo", texto: problema instanceof Error ? problema.message : "No se pudo activar la cuenta." });
     } finally {
@@ -283,7 +306,7 @@ const Login = ({ onLogin }: LoginProps) => {
         <form onSubmit={handleOlvide} noValidate className="panel p-6">
           <Field
             id="olvide-correo" label="Correo electrónico de tu cuenta" type="email" value={correo}
-            onChange={setCorreo} error={errores.correo} placeholder="nombre@duoc.cl" autoComplete="email" maxLength={100}
+            onChange={setCorreo} error={errores.correo} placeholder="nombre@duocuc.cl" autoComplete="email" maxLength={100}
           />
           <div className="flex flex-wrap items-center gap-4">
             <button type="submit" className="boton" disabled={enviando}>
@@ -357,7 +380,7 @@ const Login = ({ onLogin }: LoginProps) => {
       <form onSubmit={handleSubmit} noValidate className="panel p-6">
         <Field
           id="login-correo" label="Correo electrónico" type="email" value={correo} onChange={setCorreo}
-          error={errores.correo} placeholder="nombre@duoc.cl" autoComplete="email" maxLength={100}
+          error={errores.correo} placeholder="nombre@duocuc.cl" autoComplete="email" maxLength={100}
         />
         <Field
           id="login-clave" label="Contraseña" type="password" value={clave} onChange={setClave}

@@ -4,7 +4,8 @@
 
 // acá puse los dominios de correo permitidos.
 // (En mi validaciones.js de antes esta lista nunca se había creado, por eso fallaba la validación del correo.)
-export const DOMINIOS_PERMITIDOS = ["duoc.cl", "profesor.duoc.cl", "gmail.com", "yopmail.com", "hotmail.com", "outlook.com", "outlook.cl"];
+// dominios aceptados en login, registro y contacto (Duoc usa @duocuc.cl para estudiantes y @profesor.duoc.cl / @duoc.cl para docentes)
+export const DOMINIOS_PERMITIDOS = ["duocuc.cl", "profesor.duocuc.cl", "duoc.cl", "profesor.duoc.cl", "gmail.com", "yopmail.com", "hotmail.com", "outlook.com", "outlook.cl"];
 
 export const validarCorreo = (correo: string): string => {
   const valor = correo.trim();

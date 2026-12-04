@@ -7,14 +7,15 @@
 //  - MODO LOCAL (sin .env): deja la cuenta en LocalStorage como la demo de antes.
 import { useState, type FormEvent } from "react";
 import { Link, useLocation } from "wouter";
-import Field from "../../components/field/Field";
-import Mensaje, { type MensajeForm } from "../../components/mensaje/Mensaje";
-import PageTitle from "../../components/page-title/PageTitle";
+import Field from "../../components/molecules/Field";
+import Mensaje, { type MensajeForm } from "../../components/atoms/Mensaje";
+import PageTitle from "../../components/atoms/PageTitle";
 import { entorno } from "../../config/entorno";
-import api, { type RegisterCredentials } from "../../services/api";
+import api, { type RegisterCredentials } from "../../clients/api";
 import { comunasPorRegion, regiones } from "../../data/regiones";
 import { formatearRun, validarRun } from "../../utils/run";
 import { anotarCuentaCreada, registrarUsuario } from "../../utils/storage";
+import { normalizarTratamiento, OPCIONES_TRATAMIENTO } from "../../utils/tratamiento";
 import {
   hayErrores, validarApellidos, validarCorreo, validarDireccion, validarNacimiento, validarNombre,
   validarPassword, validarSeleccion,
@@ -22,12 +23,12 @@ import {
 
 const vacio = {
   run: "", nombre: "", apellidos: "", correo: "", clave: "", confirmarClave: "", fechaNacimiento: "",
-  tipoUsuario: "", region: "", comuna: "", direccion: "",
+  tipoUsuario: "", nombreTienda: "", tratamiento: "", region: "", comuna: "", direccion: "",
 };
 
 const tiposUsuario = [
   { valor: "cliente", etiqueta: "Cliente" },
-  { valor: "vendedor", etiqueta: "Vendedor / miembro de la comunidad" },
+  { valor: "vendedor", etiqueta: "Jefe/a de tienda (vendo mis productos)" },
 ];
 
 const Register = () => {
@@ -74,6 +75,14 @@ const Register = () => {
       confirmarClave: datos.confirmarClave === datos.clave ? "" : "Las contraseñas no coinciden.",
       fechaNacimiento: validarNacimiento(datos.fechaNacimiento),
       tipoUsuario: validarSeleccion(datos.tipoUsuario, "Selecciona un tipo de usuario."),
+      // 1 jefe/a = 1 tienda: si se registra como jefe/a, la tienda necesita un nombre (el backend revisa que no se repita)
+      nombreTienda:
+        datos.tipoUsuario === "vendedor" && datos.nombreTienda.trim().length < 3
+          ? "Escribe el nombre de tu tienda (mínimo 3 letras)."
+          : "",
+      // el trato de maid café es solo para clientes (los jefes/as de tienda no lo eligen)
+      tratamiento:
+        datos.tipoUsuario === "vendedor" ? "" : validarSeleccion(datos.tratamiento, "Elige cómo quieres que te llamemos."),
       region: validarSeleccion(datos.region, "Selecciona una región."),
       comuna: validarSeleccion(datos.comuna, "Selecciona una comuna."),
       direccion: validarDireccion(datos.direccion),
@@ -91,7 +100,8 @@ const Register = () => {
       const problema = registrarUsuario({
         run: datos.run, nombre: datos.nombre.trim(), apellidos: datos.apellidos.trim(),
         correo: datos.correo.trim(), fechaNacimiento: datos.fechaNacimiento,
-        tipoUsuario: datos.tipoUsuario, region: datos.region, comuna: datos.comuna,
+        tipoUsuario: datos.tipoUsuario, tratamiento: normalizarTratamiento(datos.tratamiento),
+        region: datos.region, comuna: datos.comuna,
         direccion: datos.direccion.trim(),
       });
       if (problema) {
@@ -116,6 +126,8 @@ const Register = () => {
         apellidos: datos.apellidos.trim(),
         fechaNacimiento: datos.fechaNacimiento,
         tipoUsuario: datos.tipoUsuario.trim(),
+        tratamiento: datos.tipoUsuario === "vendedor" ? undefined : normalizarTratamiento(datos.tratamiento),
+        nombreTienda: datos.tipoUsuario === "vendedor" ? datos.nombreTienda.trim() : undefined,
         region: datos.region.trim(),
         comuna: datos.comuna.trim(),
         direccion: datos.direccion.trim(),
@@ -219,7 +231,7 @@ const Register = () => {
           <Field id="registro-nombre" label="Nombre" value={datos.nombre} onChange={cambiar("nombre")} error={errores.nombre} maxLength={100} autoComplete="given-name" />
           <Field id="registro-apellidos" label="Apellidos" value={datos.apellidos} onChange={cambiar("apellidos")} error={errores.apellidos} maxLength={100} autoComplete="family-name" />
         </div>
-        <Field id="registro-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duoc.cl" maxLength={100} autoComplete="email" />
+        <Field id="registro-correo" label="Correo electrónico" type="email" value={datos.correo} onChange={cambiar("correo")} error={errores.correo} placeholder="nombre@duocuc.cl" maxLength={100} autoComplete="email" />
         {/* la contraseña viaja al backend (Cognito): mínimo 8 con mayúscula, minúscula, número y símbolo */}
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field
@@ -237,6 +249,21 @@ const Register = () => {
           <Field id="registro-fecha" label="Fecha de nacimiento" type="date" value={datos.fechaNacimiento} onChange={cambiar("fechaNacimiento")} error={errores.fechaNacimiento} autoComplete="bday" />
           <Field id="registro-tipo" label="Tipo de usuario" value={datos.tipoUsuario} onChange={cambiar("tipoUsuario")} error={errores.tipoUsuario} opciones={tiposUsuario} />
         </div>
+        {datos.tipoUsuario === "vendedor" && (
+          <Field
+            id="registro-tienda" label="Nombre de tu tienda" value={datos.nombreTienda}
+            onChange={cambiar("nombreTienda")} error={errores.nombreTienda} maxLength={60}
+            ayuda="Cada jefe/a de tienda tiene UNA tienda y su nombre no se puede repetir."
+          />
+        )}
+        {datos.tipoUsuario !== "vendedor" && (
+          <Field
+            id="registro-tratamiento" label="¿Cómo quieres que te llamemos?" value={datos.tratamiento}
+            onChange={cambiar("tratamiento")} error={errores.tratamiento} opciones={OPCIONES_TRATAMIENTO}
+            textoOpcionVacia="Elige tu trato de maid café"
+            ayuda="Así te saludaremos al entrar, por ejemplo: Ojou-sama Carla."
+          />
+        )}
         <div className="grid gap-x-4 sm:grid-cols-2">
           <Field id="registro-region" label="Región" value={datos.region} onChange={cambiarRegion} error={errores.region} opciones={regiones} textoOpcionVacia="Selecciona una región" />
           {/* las comunas dependen de la región: si no elegí región, la lista queda vacía y apagada */}

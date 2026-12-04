@@ -7,6 +7,8 @@ import {
 describe("validarCorreo", () => {
   it("acepta los dominios permitidos", () => {
     expect(validarCorreo("ana@duoc.cl")).toBe("");
+    expect(validarCorreo("yani.silva@duocuc.cl")).toBe("");
+    expect(validarCorreo("ana@gmail.com")).toBe("");
     expect(validarCorreo("profe@profesor.duoc.cl")).toBe("");
     expect(validarCorreo("admin@gmail.com")).toBe("");
     expect(validarCorreo("ana@hotmail.com")).toBe(""); // hotmail se agregó a la lista de dominios permitidos

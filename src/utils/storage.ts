@@ -2,6 +2,7 @@
 // el carrito, los usuarios registrados y la sesión.
 // Uso try/catch en todo para que la tienda no se caiga si el navegador bloquea el almacenamiento.
 import type { ItemCarrito } from "./carrito";
+import type { Tratamiento } from "./tratamiento";
 
 // dejé la misma clave del carrito que usaba antes, así no se pierde lo que ya estaba guardado
 const CLAVE_CARRITO = "ssm_carrito";
@@ -20,13 +21,20 @@ export interface Usuario {
   region: string;
   comuna: string;
   direccion: string;
+  tratamiento?: Tratamiento;
 }
+
+// los 3 roles de la tienda (en Cognito son los grupos Admin, VENDEDOR y CLIENTE)
+export type Rol = "Admin" | "Vendedor" | "Cliente";
 
 // lo que guardo de la persona que inició sesión
 export interface Sesion {
   nombre: string;
   correo: string;
-  rol: "Admin" | "Cliente";
+  rol: Rol;
+  tratamiento?: Tratamiento; // cómo la saluda la tienda (Ojou-sama, Goshujin-sama u Okyaku-sama)
+  foto?: string; // foto de perfil
+  tienda?: string; // jefes/as de tienda: el nombre de SU tienda
 }
 
 const leer = <T,>(clave: string, porDefecto: T): T => {
@@ -104,3 +112,41 @@ export const registrarUsuario = (usuario: Usuario): string => {
     ? ""
     : "No se pudo guardar tu cuenta en este navegador.";
 };
+
+// ---------- Destino después del login (páginas seguras) ----------
+// RutaProtegida anota a qué página quería entrar la persona sin sesión;
+// el login la lee UNA vez (y la borra) para devolverla ahí después de entrar.
+const CLAVE_DESTINO = "ssm_destino_login";
+
+export const guardarDestinoTrasLogin = (ruta: string): void => {
+  guardar(CLAVE_DESTINO, ruta);
+};
+
+export const leerYBorrarDestinoTrasLogin = (): string | null => {
+  const ruta = leer<string | null>(CLAVE_DESTINO, null);
+  try {
+    localStorage.removeItem(CLAVE_DESTINO);
+  } catch {
+    /* si no se puede borrar, igual ya lo leímos */
+  }
+  // solo acepto rutas internas ("/algo"), nunca direcciones externas
+  return ruta && ruta.startsWith("/") && !ruta.startsWith("//") ? ruta : null;
+};
+
+// ---------- Pedido de demostración (modo sin backend) ----------
+// Sin servidor, "Finalizar compra" deja el pedido acá para que /checkout/demo lo pueda pagar.
+const CLAVE_PEDIDO_DEMO = "ssm_pedido_demo";
+
+export interface PedidoDemo {
+  id: number;
+  fecha: string;
+  estado: string;
+  total: number;
+  metodoPago?: "DEBITO" | "CREDITO" | "TRANSFERENCIA" | null;
+  referenciaPago?: string | null;
+}
+
+export const guardarPedidoDemo = (pedido: PedidoDemo): void => {
+  guardar(CLAVE_PEDIDO_DEMO, pedido);
+};
+export const leerPedidoDemo = (): PedidoDemo | null => leer<PedidoDemo | null>(CLAVE_PEDIDO_DEMO, null);

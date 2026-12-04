@@ -1,5 +1,5 @@
 // data/productos.ts: la LISTA Oficial del catálogo ahora vive en el backend (fs2-api) y
-// llega por GET /api/productos vía src/services/productos.ts (el seed la carga).
+// llega por GET /api/productos vía src/clients/productos.ts (el seed la carga).
 // ESTA lista queda como respaldo del "modo sin backend": si el .env no tiene VITE_API_URL
 // (o el servidor no responde al arrancar), la tienda sigue mostrando el catálogo local.
 export interface Producto {
@@ -13,7 +13,12 @@ export interface Producto {
   tipo: string;
   imagen: string; // la foto está en public/imgs/
   destacado?: boolean; // si es true aparece en "Productos destacados" del inicio
+  vendedorNombre?: string | null; // la tienda (jefe/a de tienda) que lo vende; null = tienda oficial
 }
+
+// nombre de la tienda que vende un producto (los productos sin jefe/a son de la tienda oficial)
+export const TIENDA_OFICIAL = "Secret Sweet Maid (tienda oficial)";
+export const tiendaDe = (p: Pick<Producto, "vendedorNombre">): string => p.vendedorNombre || TIENDA_OFICIAL;
 
 // acá armé la lista del filtro para no escribir cada opción a mano en el <select>
 export const categorias = [

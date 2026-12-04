@@ -1,266 +1,124 @@
-# Proyecto_Fullstack_II
 # Tienda Online Secret Sweet Maid
 
-## 1. Información del proyecto
+Plataforma web de la comunidad de cosplay **Secret Sweet Maid**: varias tiendas venden su merch, los clientes compran
+y la administración supervisa todo. Proyecto de **DSY1104 – Desarrollo Fullstack II (Duoc UC)**, Prueba 3.
 
-**Proyecto:** Tienda Online Secret Sweet Maid  
-**Asignatura:** DSY1104 - Desarrollo Fullstack II  
-**Evaluación:** Evaluación Parcial N°1  
-**Tecnologías principales:** React, Vite, Wouter, Tailwind CSS y TypeScript  
-**Repositorio:** GitHub
-
----
-
-## 2. Descripción del proyecto
-
-El proyecto consiste en el desarrollo de una tienda online frontend para
-Secret Sweet Maid, orientada a la presentación y comercialización de
-productos relacionados con la identidad de la comunidad.
-
-La aplicación busca implementar una interfaz web funcional, accesible y
-responsiva, utilizando React, TypeScript y Tailwind CSS.
-
-El desarrollo considera la creación de distintas vistas para permitir la
-navegación del usuario, visualización de productos, registro e inicio de
-sesión, contacto y gestión de un carrito de compras.
-
-Esta primera versión corresponde a la Evaluación Parcial N°1, por lo que
-el proyecto constituye una base para el desarrollo de funcionalidades
-posteriores.
-
----
-
-## 3. Objetivos
-
-### Objetivo general
-
-Desarrollar una tienda online frontend utilizando React, TypeScript y Tailwind CSS,
-aplicando buenas prácticas de estructura HTML, diseño mediante CSS,
-validación de formularios con JavaScript y control de versiones mediante
-Git y GitHub.
-
-### Objetivos específicos
-
-- Implementar páginas web utilizando HTML5 semántico.
-- Crear una navegación funcional entre las distintas vistas.
-- Desarrollar un diseño personalizado mediante CSS externo.
-- Implementar un diseño responsivo para diferentes tamaños de pantalla.
-- Validar formularios mediante HTML y JavaScript.
-- Mostrar mensajes de error y sugerencias personalizados.
-- Generar el catálogo de productos mediante JavaScript.
-- Implementar un carrito de compras utilizando LocalStorage.
-- Aplicar una metodología de trabajo colaborativo mediante Git y GitHub.
-
----
-
-## 4. Requerimientos funcionales
-
-Los principales requerimientos funcionales considerados para esta versión
-del proyecto son los siguientes:
-
-### RF01 - Navegación
-
-El sistema debe permitir navegar entre las diferentes páginas mediante
-hipervínculos funcionales.
-
-### RF02 - Página de inicio
-
-La página principal debe presentar información de la tienda, elementos
-visuales y productos destacados.
-
-### RF03 - Catálogo de productos
-
-El sistema debe permitir visualizar un listado de productos, mostrando
-información como:
-
-- Imagen.
-- Nombre.
-- Precio.
-- Opción para añadir al carrito.
-
-Los productos serán gestionados mediante un arreglo de objetos en
-JavaScript.
-
-### RF04 - Detalle de producto
-
-El usuario podrá acceder al detalle de un producto y visualizar
-información adicional, además de disponer de la opción para añadirlo al
-carrito.
-
-### RF05 - Registro de usuario
-
-El sistema debe disponer de un formulario de registro de usuario,
-implementando las validaciones correspondientes mediante JavaScript.
-
-### RF06 - Inicio de sesión
-
-El sistema debe disponer de un formulario de inicio de sesión con
-validaciones para correo electrónico y contraseña.
-
-### RF07 - Contacto
-
-El sistema debe disponer de un formulario de contacto para que el usuario
-pueda enviar información mediante un formulario validado.
-
-### RF08 - Carrito de compras
-
-El usuario podrá:
-
-- Añadir productos al carrito.
-- Visualizar los productos seleccionados.
-- Modificar cantidades.
-- Eliminar productos.
-
-La información del carrito será almacenada mediante LocalStorage.
-
-### RF09 - Validación de formularios
-
-Los formularios deberán incorporar validaciones que permitan evitar el
-ingreso de información incorrecta o incompleta.
-
-Las validaciones deberán generar mensajes claros y personalizados para
-orientar al usuario.
-
----
-
-## 5. Requerimientos no funcionales
-
-### RNF01 - HTML semántico
-
-Las páginas utilizarán una estructura HTML semántica, considerando
-elementos como:
-
-- `<header>`
-- `<nav>`
-- `<main>`
-- `<section>`
-- `<article>`
-- `<footer>`
-
-### RNF02 - Diseño mediante CSS externo
-
-Los estilos serán definidos en archivos CSS externos para facilitar el
-mantenimiento y mantener una apariencia consistente entre las páginas.
-
-### RNF03 - Diseño responsivo
-
-La interfaz deberá adaptarse a diferentes tamaños de pantalla,
-considerando computadores, tablets y dispositivos móviles.
-
-### RNF04 - Usabilidad
-
-Los formularios deberán entregar mensajes de error y sugerencias claras
-para facilitar la interacción del usuario.
-
-### RNF05 - Control de versiones
-
-El desarrollo utilizará Git y GitHub para mantener un historial de cambios,
-organizar el trabajo y facilitar la colaboración entre los integrantes
-del equipo.
-
----
-
-## 6. Tecnologías y herramientas
-
-| Tecnología / herramienta | Uso |
+| | |
 |---|---|
-| React | Interfaz hecha con componentes reutilizables |
-| TypeScript | Código con tipos, para detectar errores antes de ejecutar |
-| Vite | Servidor de desarrollo y compilación del proyecto |
-| Wouter | Navegación entre las páginas (rutas) |
-| Tailwind CSS | Diseño, estilos y adaptación responsiva |
-| animate.css | Animaciones de entrada de los títulos |
-| LocalStorage | Persistencia del carrito, la sesión y las cuentas registradas |
-| Vitest | Pruebas automáticas de las validaciones y el carrito |
-| oxlint | Revisión de la calidad del código |
-| Git | Control de versiones |
-| GitHub | Repositorio remoto y colaboración |
-| Visual Studio Code | Editor de código |
+| **Equipo** | Yanina Silva · David Montoya |
+| **Página publicada** | https://proyecto-fullstack-ii-react-5rbp.vercel.app |
+| **Repositorio** | https://github.com/NinaSilva91/Proyecto_Fullstack_II_React |
+| **Web (este código)** | React 19 · TypeScript · Vite · Wouter · Tailwind 4 |
+| **Backend** | Spring Boot (Java 21) en AWS EC2 — rama `feature/api` de este repositorio |
+| **Nube** | AWS API Gateway · AWS Cognito · AWS S3 · Supabase (PostgreSQL) · Vercel |
 
----|---|
-| HTML5 | Estructura y semántica del sitio web |
-| CSS3 | Diseño, estilos y adaptación responsiva |
-| JavaScript | Validaciones, productos y carrito |
-| LocalStorage | Persistencia de información del carrito |
-| Git | Control de versiones |
-| GitHub | Repositorio remoto y colaboración |
-| Visual Studio Code | Editor de código |
+> La documentación completa está en [`/docs`](docs): [ARQUITECTURA.md](docs/ARQUITECTURA.md) (modelo C4),
+> [ALCANCE.md](docs/ALCANCE.md) (requerimientos y casos de uso) y [MOCKUPS.md](docs/MOCKUPS.md) (todas las vistas y backlog).
 
 ---
 
-## 7. Estructura de navegación
+## 1. Qué hace la página
 
-La propuesta de navegación considera las siguientes vistas:
+| Quién | Qué puede hacer |
+|---|---|
+| **Visitante** (sin cuenta) | Ver Inicio, Nuestra historia y Eventos; registrarse o iniciar sesión. La primera visita se abre con un telón rosado. |
+| **Cliente** | Ver la merch de **todas las tiendas** (filtro por tienda y por maid), carrito, compra con **pago simulado**, Mis pedidos, Mi cuenta. Elige su trato de maid café: *Ojou-sama*, *Goshujin-sama* u *Okyaku-sama*. |
+| **Jefe/a de tienda** | Una cuenta = **una tienda** con nombre único. Dashboard de su tienda (ventas, más vendidos, stock bajo y **predicción de ganancias**), Mis productos (con fotos en S3), Mis ventas y Mis clientes. |
+| **Admin** | Dashboard general (tiendas, usuarios, ventas y **visitas**), crear / editar / eliminar cuentas de clientes y jefes/as, productos y pedidos de todas las tiendas, mensajes de contacto. La cuenta admin se crea directamente en Cognito. |
 
-```text
-Inicio
-│
-├── Productos
-│   └── Detalle de producto
-│
-├── Registro
-│
-├── Iniciar sesión
-│
-├── Nosotros
-│
-├── Blogs
-│   ├── Detalle blog 1
-│   └── Detalle blog 2
-│
-└── Contacto
+Al iniciar sesión, cualquier cuenta llega al **Inicio** y cada rol ve su propia sección en el menú.
+
+## 2. Cómo está armado
+
+```
+Navegador (Vercel) ──HTTPS + token──▶ API Gateway ──▶ Spring Boot en EC2 ──▶ Supabase (datos)
+                                                          │ ├──▶ Cognito (cuentas y roles)
+                                                          │ └──▶ S3 (fotos)
 ```
 
-En la versión React las rutas son: `/`, `/productos`, `/productos/:codigo`,
-`/carrito`, `/login`, `/register` y `/contacto` (más una página 404).
+- La página nunca habla directo con la base de datos ni guarda contraseñas: inicia sesión **a través del backend**, que valida con Cognito y devuelve un token.
+- El backend revisa el token y el **rol** en cada petición (por ejemplo, un jefe/a solo puede modificar productos de su tienda).
+- Detalle en [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md).
 
----
+### Capas del frontend
 
-## 8. Cómo ejecutar el proyecto
+```
+src/
+├── pages/        una página por ruta (Wouter); públicas, de cliente, vendedor/* (jefe/a) y admin/*
+├── components/   Atomic Design: atoms → molecules → organisms → templates (RutaProtegida, RequiereRol, RequiereAdmin)
+├── contexts/     SesionContext, CatalogoContext, CarritoContext
+├── hooks/        useSesion, useProductos, useCarrito, useCatalogo, useDatosRemotos…
+├── clients/      http.ts (único fetch, agrega el token) + types.ts (Request/Response) + un client por tema
+├── utils/        funciones puras: validaciones, RUN, carrito, pago, dashboard, roles, trato de maid café…
+├── config/       variables VITE_*
+└── data/         catálogo, maids, eventos y regiones para el modo demostración
+```
+
+## 3. Base de datos
+
+| Dato | Valor |
+|---|---|
+| Motor | PostgreSQL en **Supabase** (proyecto `secret-sweet-maid`) |
+| Panel de Supabase | https://supabase.com/dashboard/project/axlbuqsksqpchqanblfb |
+| URL de conexión (JDBC, *Session pooler*) | `jdbc:postgresql://aws-2-us-east-1.pooler.supabase.com:5432/postgres?sslmode=require` |
+| Usuario | `postgres.axlbuqsksqpchqanblfb` |
+| Contraseña | **No se publica.** Vive solo en el `.env` del servidor EC2 (variable `DATABASE_PASSWORD`). |
+| Tablas principales | `usuarios`, `usuario_roles`, `productos`, `pedidos`, `pedido_items`, `mensajes_contacto`, `visitas` (las crea Hibernate) |
+
+## 4. Cómo ejecutarlo
+
+### Opción A — la página real (con AWS)
+1. AWS Academy → **Learner Lab** → **Start Lab** y esperar el círculo verde.
+2. Esperar unos 3 minutos: el servidor EC2 y el backend arrancan solos.
+3. Abrir https://proyecto-fullstack-ii-react-5rbp.vercel.app (abajo debe decir **Conectado**).
+
+> El laboratorio se apaga a las 4 horas. Sin el lab encendido la página abre, pero no se puede iniciar sesión.
+
+### Opción B — en el computador, modo demostración (sin AWS)
+```bash
+npm install
+npm run dev        # http://localhost:5173
+```
+Sin `VITE_API_URL` la tienda usa datos del navegador. Cuentas de prueba: `admin@gmail.com` / `1234` y `vendedor@gmail.com` / `1234`.
+
+### Variables de entorno
+Copiar `.env.example` como `.env.local`. Para usar el backend en AWS:
+```
+VITE_API_URL=https://sryo2aykke.execute-api.us-east-1.amazonaws.com/api
+```
+
+## 5. Pruebas
 
 ```bash
-npm install      # solo la primera vez: descarga las librerías
-npm run dev      # abre la tienda en http://localhost:5173
+npm test             # 134 pruebas (Vitest + React Testing Library)
+npm run coverage     # reporte de cobertura (líneas ≈ 75 %; mínimo exigido 30 %)
+npm run lint         # oxlint
+npm run build        # TypeScript + Vite
 ```
+Se prueban la lógica (`utils`), los componentes (menú por rol, telón, formularios) y las páginas (login, registro,
+carrito, pago, paneles de jefe/a y admin).
 
-Otros comandos: `npm run build` (compila para entregar), `npm run lint`
-(revisa el código) y `npm test` (corre las pruebas automáticas).
+## 6. Flujo de trabajo en GitHub (Gitflow)
 
-Usuario administrador de prueba: `admin@gmail.com` con contraseña `1234`.
-
----
-
-## 9. Estructura del proyecto
-
-```text
-src/
-├── main.tsx            Punto de entrada: conecta React con el index.html
-├── App.tsx             Rutas + estado del carrito y de la sesión
-├── index.css           Colores, fondo y estilos globales (Tailwind)
-├── data/               Lista de productos y de regiones/comunas
-├── utils/              Carrito, validaciones, RUN, LocalStorage y sesión (con pruebas)
-├── components/         Piezas reutilizables (menú, tarjeta de producto, campos...)
-└── pages/              Una carpeta por página (home, productos, carrito, login...)
-public/imgs/            Imágenes de la tienda (en formato .webp)
-```
-
-Más detalle en `ESQUEMA.md`.
-
----
-
-## Novedades (sitio integral de la comunidad)
-
-- **Nuevas páginas:** `/historia`, `/maids`, `/eventos` (la merch sigue en `/productos`, ahora llamada "Nuestra Merch"). El filtro de merch acepta `/productos?maid=shikku`.
-- **Datos aparte del código:** `src/data/historia.ts`, `maids.ts`, `eventos.ts` (solo con información de la página oficial; no inventé nada).
-- **Rescatado de la rama `feature-conectar-api`:** `src/services/api.ts` (ordenado y con errores revisados), la idea de `useAuth` (ahora `src/hooks/useSesion.ts`, que sirve en modo local y en modo Cognito) y la configuración de OIDC en `main.tsx` (ahora con variables de entorno, sin datos escritos a mano). El `login-page.tsx` de ejemplo de Cognito **no** se copió: era un ejemplo suelto que mostraba los tokens en pantalla.
-- **Dependencias agregadas (justificadas):** `oidc-client-ts` y `react-oidc-context`, solo para el login con Cognito. Sin variables de entorno no se activan.
-
-### Qué es local, qué es real y qué está preparado
-| Funcionalidad | Estado |
+| Rama | Para qué sirve |
 |---|---|
-| Catálogo, carrito, registro, login, contacto | Local (LocalStorage), de demostración |
-| Login con Amazon Cognito | Implementado, **no probado** (requiere AWS) |
-| Indicador de servidor, `api.ts` | Preparado; requiere `VITE_API_URL` y un backend |
-| `login`/`register`/`logout` de `api.ts` | Preparados, **no usados ni comprobados** |
+| `main` | Versión **entregada**. Vercel publica esta rama. Cada entrega lleva una etiqueta (`v3.0.0` = Prueba 3). |
+| `develop` | Integración: aquí se juntan las features terminadas antes de una entrega. |
+| `feature/*` | Una rama por funcionalidad, creada desde `develop` y devuelta a `develop` con un Pull Request. Ej: `feature/montoya-silva` (trabajo de la Prueba 3 del equipo). |
+| `release/*` | Preparación de una entrega (`release/v3.0.0`): solo ajustes finales; se une a `main` y a `develop`. |
+| `hotfix/*` | Arreglo urgente sobre `main`; se une a `main` y a `develop`. |
+| `feature/api` | **Backend** Spring Boot (proyecto aparte con su propio historial; se despliega en EC2). |
 
-Ver `DESPLIEGUE.md` y `.env.example`.
+Ramas de entregas anteriores que se conservan como historial: `developer`, `feature/Sweet_Maid-0.1`,
+`feature/conectar-api`, `feature/secret-sweet-maid-integral`.
+
+## 7. Documentos
+
+| Archivo | Contenido |
+|---|---|
+| [docs/ARQUITECTURA.md](docs/ARQUITECTURA.md) | C4: contexto, contenedores (Vercel → API Gateway → EC2 → Cognito / Supabase / S3) y componentes |
+| [docs/ALCANCE.md](docs/ALCANCE.md) | Requerimientos funcionales y no funcionales, casos de uso y flujos |
+| [docs/MOCKUPS.md](docs/MOCKUPS.md) | Capturas de las 26 vistas (escritorio y celular), trazabilidad y backlog |
+| [ESQUEMA.md](ESQUEMA.md) | Explicación visual y sencilla de cómo funciona la tienda por dentro |
+| [DESPLIEGUE.md](DESPLIEGUE.md) | Cómo se publica la web y cómo se actualiza el backend en AWS |
+| [BACKLOG.md](BACKLOG.md) | Lo que queda pendiente |
